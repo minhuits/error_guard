@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (Dart ${{ matrix.sdk }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ['3.6.0', 'stable']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ matrix.sdk }}
+
+      - name: Install workspace dependencies
+        run: dart pub get
+
+      - name: Check formatting
+        if: matrix.sdk == 'stable'
+        run: dart format --output=none --set-exit-if-changed packages
+
+      - name: Run static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Run error_guard tests
+        working-directory: packages/error_guard
+        run: dart test
+
+      - name: Run error_guard_fpdart tests
+        working-directory: packages/error_guard_fpdart
+        run: dart test
+
+      - name: Validate pub publish dry-run (error_guard)
+        if: matrix.sdk == 'stable'
+        working-directory: packages/error_guard
+        run: dart pub publish --dry-run
+
+      - name: Validate pub publish dry-run (error_guard_fpdart)
+        if: matrix.sdk == 'stable'
+        working-directory: packages/error_guard_fpdart
+        run: dart pub publish --dry-run
