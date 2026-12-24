@@ -3,26 +3,29 @@ import 'package:riverpod/misc.dart';
 import 'package:riverpod/riverpod.dart';
 
 /// Callback invoked when a Riverpod provider fails with a [CheckedException].
-typedef RiverpodCheckedExceptionHandler = void Function(
-  ProviderObserverContext context,
-  CheckedException<Object?> exception,
-  StackTrace stackTrace,
-);
+typedef RiverpodCheckedExceptionHandler =
+    void Function(
+      ProviderObserverContext context,
+      CheckedException<Object?> exception,
+      StackTrace stackTrace,
+    );
 
 /// Callback invoked when a Riverpod provider fails with an [UncheckedError].
-typedef RiverpodUncheckedErrorHandler = void Function(
-  ProviderObserverContext context,
-  UncheckedError<Object?> error,
-  StackTrace stackTrace,
-);
+typedef RiverpodUncheckedErrorHandler =
+    void Function(
+      ProviderObserverContext context,
+      UncheckedError<Object?> error,
+      StackTrace stackTrace,
+    );
 
 /// Callback invoked when a Riverpod provider fails with an error that is
 /// neither a [CheckedException] nor an [UncheckedError].
-typedef RiverpodUnknownErrorHandler = void Function(
-  ProviderObserverContext context,
-  Object error,
-  StackTrace stackTrace,
-);
+typedef RiverpodUnknownErrorHandler =
+    void Function(
+      ProviderObserverContext context,
+      Object error,
+      StackTrace stackTrace,
+    );
 
 /// A [ProviderObserver] that routes provider failures reported via
 /// [providerDidFail] into [CheckedException], [UncheckedError], and unknown
@@ -37,9 +40,9 @@ final class ErrorGuardProviderObserver extends ProviderObserver {
     RiverpodCheckedExceptionHandler? onCheckedException,
     RiverpodUncheckedErrorHandler? onUncheckedError,
     RiverpodUnknownErrorHandler? onUnknownError,
-  })  : _onCheckedException = onCheckedException,
-        _onUncheckedError = onUncheckedError,
-        _onUnknownError = onUnknownError;
+  }) : _onCheckedException = onCheckedException,
+       _onUncheckedError = onUncheckedError,
+       _onUnknownError = onUnknownError;
 
   @override
   void providerDidFail(
@@ -54,11 +57,7 @@ final class ErrorGuardProviderObserver extends ProviderObserver {
       case CheckedException<Object?>():
         _onCheckedException?.call(context, target, trace);
       case UncheckedError<Object?>():
-        _onUncheckedError?.call(
-          context,
-          target,
-          target.stackTrace ?? trace,
-        );
+        _onUncheckedError?.call(context, target, target.stackTrace ?? trace);
       default:
         _onUnknownError?.call(context, target, trace);
     }
@@ -73,9 +72,10 @@ extension ErrorGuardAsyncValueX<T> on AsyncValue<T> {
   CheckedException<Object?>? get checkedExceptionOrNull {
     final AsyncValue<T> current = this;
     if (current is! AsyncError<T>) return null;
-    final Object target = current.error is ProviderException
-        ? (current.error as ProviderException).exception
-        : current.error;
+    final Object target =
+        current.error is ProviderException
+            ? (current.error as ProviderException).exception
+            : current.error;
     return target is CheckedException<Object?> ? target : null;
   }
 
@@ -85,9 +85,10 @@ extension ErrorGuardAsyncValueX<T> on AsyncValue<T> {
   UncheckedError<Object?>? get uncheckedErrorOrNull {
     final AsyncValue<T> current = this;
     if (current is! AsyncError<T>) return null;
-    final Object target = current.error is ProviderException
-        ? (current.error as ProviderException).exception
-        : current.error;
+    final Object target =
+        current.error is ProviderException
+            ? (current.error as ProviderException).exception
+            : current.error;
     return target is UncheckedError<Object?> ? target : null;
   }
 
@@ -105,27 +106,27 @@ extension ErrorGuardAsyncValueX<T> on AsyncValue<T> {
     required R Function(
       CheckedException<Object?> exception,
       StackTrace stackTrace,
-    ) checkedException,
+    )
+    checkedException,
     required R Function(UncheckedError<Object?> error, StackTrace stackTrace)
-        uncheckedError,
+    uncheckedError,
     required R Function(Object error, StackTrace stackTrace) unknownError,
-  }) =>
-      when(
-        data: data,
-        loading: loading,
-        error: (Object error, StackTrace stackTrace) {
-          final Object target =
-              error is ProviderException ? error.exception : error;
-          final StackTrace trace =
-              error is ProviderException ? error.stackTrace : stackTrace;
-          return switch (target) {
-            CheckedException<Object?>() => checkedException(target, trace),
-            UncheckedError<Object?>() => uncheckedError(
-                target,
-                target.stackTrace ?? trace,
-              ),
-            _ => unknownError(target, trace),
-          };
-        },
-      );
+  }) => when(
+    data: data,
+    loading: loading,
+    error: (Object error, StackTrace stackTrace) {
+      final Object target =
+          error is ProviderException ? error.exception : error;
+      final StackTrace trace =
+          error is ProviderException ? error.stackTrace : stackTrace;
+      return switch (target) {
+        CheckedException<Object?>() => checkedException(target, trace),
+        UncheckedError<Object?>() => uncheckedError(
+          target,
+          target.stackTrace ?? trace,
+        ),
+        _ => unknownError(target, trace),
+      };
+    },
+  );
 }

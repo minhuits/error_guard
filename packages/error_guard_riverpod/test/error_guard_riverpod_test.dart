@@ -11,75 +11,77 @@ final class _AuthDomainException extends CustomCheckedException<String> {
 void main() {
   group('ErrorGuardProviderObserver', () {
     test(
-        'routes CheckedException, UncheckedError, and unknown errors separately',
-        () {
-      final List<CheckedException<Object?>> checked = [];
-      final List<UncheckedError<Object?>> unchecked = [];
-      final List<Object> unknown = [];
+      'routes CheckedException, UncheckedError, and unknown errors separately',
+      () {
+        final List<CheckedException<Object?>> checked = [];
+        final List<UncheckedError<Object?>> unchecked = [];
+        final List<Object> unknown = [];
 
-      final container = ProviderContainer(
-        observers: [
-          ErrorGuardProviderObserver(
-            onCheckedException: (_, ex, __) => checked.add(ex),
-            onUncheckedError: (_, err, __) => unchecked.add(err),
-            onUnknownError: (_, err, __) => unknown.add(err),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          observers: [
+            ErrorGuardProviderObserver(
+              onCheckedException: (_, ex, __) => checked.add(ex),
+              onUncheckedError: (_, err, __) => unchecked.add(err),
+              onUnknownError: (_, err, __) => unknown.add(err),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final checkedProvider = Provider<int>(
-        (_) => throw const _AuthDomainException(value: 'expired'),
-      );
-      final uncheckedProvider = Provider<int>(
-        (_) => throw UncheckedError.create(
-          value: -1,
-          prefix: 'Invariant',
-          stackTrace: StackTrace.current,
-        ),
-      );
-      final unknownProvider = Provider<int>(
-        (_) => throw const FormatException('raw'),
-      );
+        final checkedProvider = Provider<int>(
+          (_) => throw const _AuthDomainException(value: 'expired'),
+        );
+        final uncheckedProvider = Provider<int>(
+          (_) =>
+              throw UncheckedError.create(
+                value: -1,
+                prefix: 'Invariant',
+                stackTrace: StackTrace.current,
+              ),
+        );
+        final unknownProvider = Provider<int>(
+          (_) => throw const FormatException('raw'),
+        );
 
-      expect(
-        () => container.read(checkedProvider),
-        throwsA(
-          isA<ProviderException>().having(
-            (e) => e.exception,
-            'exception',
-            isA<_AuthDomainException>(),
+        expect(
+          () => container.read(checkedProvider),
+          throwsA(
+            isA<ProviderException>().having(
+              (e) => e.exception,
+              'exception',
+              isA<_AuthDomainException>(),
+            ),
           ),
-        ),
-      );
-      expect(
-        () => container.read(uncheckedProvider),
-        throwsA(
-          isA<ProviderException>().having(
-            (e) => e.exception,
-            'exception',
-            isA<UncheckedError<int>>(),
+        );
+        expect(
+          () => container.read(uncheckedProvider),
+          throwsA(
+            isA<ProviderException>().having(
+              (e) => e.exception,
+              'exception',
+              isA<UncheckedError<int>>(),
+            ),
           ),
-        ),
-      );
-      expect(
-        () => container.read(unknownProvider),
-        throwsA(
-          isA<ProviderException>().having(
-            (e) => e.exception,
-            'exception',
-            isA<FormatException>(),
+        );
+        expect(
+          () => container.read(unknownProvider),
+          throwsA(
+            isA<ProviderException>().having(
+              (e) => e.exception,
+              'exception',
+              isA<FormatException>(),
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(checked, hasLength(1));
-      expect(checked.single, isA<_AuthDomainException>());
-      expect(unchecked, hasLength(1));
-      expect(unchecked.single.prefix, equals('Invariant'));
-      expect(unknown, hasLength(1));
-      expect(unknown.single, isA<FormatException>());
-    });
+        expect(checked, hasLength(1));
+        expect(checked.single, isA<_AuthDomainException>());
+        expect(unchecked, hasLength(1));
+        expect(unchecked.single.prefix, equals('Invariant'));
+        expect(unknown, hasLength(1));
+        expect(unknown.single, isA<FormatException>());
+      },
+    );
   });
 
   group('ErrorGuardAsyncValueX', () {
@@ -116,12 +118,12 @@ void main() {
 
     test('whenGuarded branches cleanly across all 5 states', () {
       String describe(AsyncValue<int> value) => value.whenGuarded(
-            data: (d) => 'data:$d',
-            loading: () => 'loading',
-            checkedException: (ex, _) => 'checked:${ex.prefix}',
-            uncheckedError: (err, _) => 'unchecked:${err.prefix}',
-            unknownError: (err, _) => 'unknown:${err.runtimeType}',
-          );
+        data: (d) => 'data:$d',
+        loading: () => 'loading',
+        checkedException: (ex, _) => 'checked:${ex.prefix}',
+        uncheckedError: (err, _) => 'unchecked:${err.prefix}',
+        unknownError: (err, _) => 'unknown:${err.runtimeType}',
+      );
 
       expect(describe(const AsyncData<int>(42)), equals('data:42'));
       expect(describe(const AsyncLoading<int>()), equals('loading'));
