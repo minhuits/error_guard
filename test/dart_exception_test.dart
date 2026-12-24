@@ -1,141 +1,272 @@
 import 'package:error_guard/error_guard.dart';
-import 'package:error_guard/src/error_base_exception.dart' show GenericCheckedException;
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('BaseException & createMessage Tests', () {
-    test('메시지가 없을 때 기본 포맷팅 확인', () {
-      const exception = GenericCheckedException<String?>(value: null, prefix: 'Auth');
+  group('BaseException & createMessage', () {
+    test('formats default message when both english and locale are empty', () {
+      const exception = GenericCheckedException<String?>(
+        value: null,
+        prefix: 'Auth',
+      );
 
-      final output = exception.toString();
-      debugPrint(output); // 실제 생성된 문자열을 터미널에 출력
-
-      // (Null as String) 형태의 타입 정보가 포함되어야 함
-      expect(exception.toString(), contains('Auth: Failed to parse null (Null as String?)'));
+      expect(
+        exception.toString(),
+        equals('Auth: Failed to parse null (Null as String?)'),
+      );
     });
 
-    test('영문 및 로컬 메시지가 있을 때 구조화된 출력 확인', () {
+    test('formats structured output with both english and locale messages', () {
       const exception = GenericCheckedException<int>(
         value: 404,
         prefix: 'Network',
-        message: (english: 'Not Found', locale: '찾을 수 없음'),
+        message: .new('Not Found', locale: '찾을 수 없음'),
       );
 
       final output = exception.toString();
-      debugPrint(output); // 실제 생성된 문자열을 터미널에 출력
-
       expect(output, contains('NetworkException: value = 404 (int)'));
       expect(output, contains('[English] Not Found'));
       expect(output, contains('[Locale] 찾을 수 없음'));
     });
 
-    test('locale이 null일 때 줄바꿈 없이 영문만 출력되는지 확인', () {
+    test('omits [Locale] line when locale is omitted', () {
       const exception = GenericCheckedException<int>(
         value: 500,
         prefix: 'Server',
-        message: (english: 'Internal Error', locale: null),
+        message: .new('Internal Error'),
       );
 
       final output = exception.toString();
-      debugPrint(output);
       expect(output, contains('[English] Internal Error'));
       expect(output, isNot(contains('[Locale]')));
     });
+
+    test('omits [English] line when only locale is provided', () {
+      const exception = GenericCheckedException<String>(
+        value: 'bad',
+        prefix: 'Validation',
+        message: .new('', locale: '유효하지 않은 입력입니다.'),
+      );
+
+      final output = exception.toString();
+      expect(output, isNot(contains('[English]')));
+      expect(output, contains('[Locale] 유효하지 않은 입력입니다.'));
+    });
+
+    test('includes [Cause] line when cause is provided', () {
+      final original = FormatException('unexpected token');
+      final exception = CheckedException.create(
+        value: '{bad}',
+        prefix: 'Json',
+        errorMessage: .new('Failed to decode JSON.'),
+        cause: original,
+      );
+
+      final output = exception.toString();
+      expect(output, contains('[English] Failed to decode JSON.'));
+      expect(output, contains('[Cause] FormatException: unexpected token'));
+      expect(exception.cause, same(original));
+    });
+
+    test('toMap returns structured metadata for CheckedException', () {
+      final cause = FormatException('bad int');
+      final exception = CheckedException<String?>.create(
+        value: null,
+        prefix: 'Parsing',
+        errorMessage: .new('Parse failed', locale: '파싱 실패'),
+        cause: cause,
+      );
+
+      final map = exception.toMap();
+      expect(map['kind'], equals('Exception'));
+      expect(map['prefix'], equals('Parsing'));
+      expect(map['value'], isNull);
+      expect(map['expectedType'], equals('String?'));
+      expect(map['runtimeType'], equals('Null'));
+      expect(
+        map['message'],
+        equals({'english': 'Parse failed', 'locale': '파싱 실패'}),
+      );
+      expect(map['cause'], equals(cause.toString()));
+    });
+
+    test('toMap returns structured metadata including stackTrace for UncheckedError', () {
+      final trace = StackTrace.current;
+      final error = UncheckedError<int>.create(
+        value: -1,
+        prefix: 'Invariant',
+        errorMessage: .new('Negative count'),
+        stackTrace: trace,
+      );
+
+      final map = error.toMap();
+      expect(map['kind'], equals('Error'));
+      expect(map['prefix'], equals('Invariant'));
+      expect(map['value'], equals(-1));
+      expect(map['stackTrace'], equals(trace.toString()));
+      expect(map.containsKey('cause'), isFalse);
+    });
   });
 
-  group('NullableCheckedX (Type Promotion) Tests', () {
-    test('throwCheckedIfNull - null일 때 예외 발생', () {
+  group('NullableErrorGuardX (Type Promotion)', () {
+    test('throwCheckedIfNull throws CheckedException when null', () {
       String? name;
-      expect(() => name.throwCheckedIfNull(prefix: 'Test'), throwsA(isA<CheckedException>()));
+      expect(
+        () => name.throwCheckedIfNull(prefix: 'Test'),
+        throwsA(isA<CheckedException<String?>>()),
+      );
     });
 
-    test('throwCheckedIfNull - 값이 있을 때 타입 승격 확인', () {
-      String? name = 'Dart';
-      // 반환된 값이 Non-nullable String인지 확인
-      String promotedName = name.throwCheckedIfNull(prefix: 'Test');
-      expect(promotedName, equals('Dart'));
-    });
+    test(
+      'throwCheckedIfNull promotes nullable to non-nullable when non-null',
+      () {
+        String? name = 'Dart';
+        final String promotedName = name.throwCheckedIfNull(prefix: 'Test');
+        expect(promotedName, equals('Dart'));
+      },
+    );
 
-    test('throwCheckedIfOrNull - null이거나 조건을 만족할 때 예외 발생', () {
+    test('throwCheckedIfOrNull throws on null or matching condition', () {
       String? email = 'invalid-email';
       expect(
-        () => email.throwCheckedIfOrNull((v) => !v.contains('@'), prefix: 'Email'),
-        throwsA(isA<CheckedException>()),
+        () => email.throwCheckedIfOrNull(
+          (v) => !v.contains('@'),
+          prefix: 'Email',
+        ),
+        throwsA(isA<CheckedException<String>>()),
       );
 
       String? nullEmail;
       expect(
         () => nullEmail.throwCheckedIfOrNull((v) => v.isEmpty, prefix: 'Email'),
-        throwsA(isA<CheckedException>()),
+        throwsA(isA<CheckedException<String?>>()),
       );
     });
-  });
 
-  group('NullableUncheckedX (Error) Tests', () {
-    test('throwUncheckedIfNull - 발생 시 StackTrace 포함 여부', () {
+    test('throwUncheckedIfNull captures StackTrace', () {
       try {
         int? value;
         value.throwUncheckedIfNull(prefix: 'Critical');
+        fail('Expected UncheckedError');
       } catch (e) {
-        expect(e, isA<UncheckedError>());
-        expect((e as UncheckedError).stackTrace, isNotNull);
+        expect(e, isA<UncheckedError<int?>>());
+        expect((e as UncheckedError<int?>).stackTrace, isNotNull);
       }
     });
+
+    test(
+      'throwUncheckedIfOrNull promotes valid value and throws on violation',
+      () {
+        int? count = 5;
+        expect(
+          count.throwUncheckedIfOrNull((v) => v <= 0, prefix: 'Count'),
+          equals(5),
+        );
+
+        int? invalid = 0;
+        expect(
+          () => invalid.throwUncheckedIfOrNull((v) => v <= 0, prefix: 'Count'),
+          throwsA(isA<UncheckedError<int>>()),
+        );
+      },
+    );
   });
 
-  group('ThrowableX Tests', () {
-    test('throwCheckedIf - 조건 만족 시 예외 발생 및 값 반환', () {
-      final score = 50;
+  group('ErrorGuardX (Conversion & Conditional Throwing)', () {
+    test('throwCheckedIf throws when condition is true and returns value otherwise', () {
+      const score = 50;
       expect(
         () => score.throwCheckedIf((v) => v < 60, prefix: 'Grade'),
-        throwsA(isA<CheckedException>()),
+        throwsA(isA<CheckedException<int>>()),
       );
 
-      final passScore = 80;
-      expect(passScore.throwCheckedIf((v) => v < 60, prefix: 'Grade'), equals(80));
+      const passScore = 80;
+      expect(
+        passScore.throwCheckedIf((v) => v < 60, prefix: 'Grade'),
+        equals(80),
+      );
     });
-  });
 
-  group('BaseExceptionX & BaseExceptionOrNullX Tests', () {
-    test('toCheckedException - 객체를 예외로 변환', () {
-      final reason = 'Timeout';
-      final exception = reason.toCheckedException(
+    test('toCheckedException converts non-null and nullable values', () {
+      final exception = 'Timeout'.toCheckedException(
         prefix: 'Conn',
-        message: (english: 'Connection timeout', locale: null),
+        errorMessage: .new('Connection timeout'),
       );
-      final output = exception.toString();
-      debugPrint(output);
-
       expect(exception.value, equals('Timeout'));
       expect(exception.prefix, equals('Conn'));
-    });
 
-    test('BaseExceptionOrNullX - null 값을 예외로 변환 및 타입 추적 확인', () {
       String? nullValue;
-      final exception = nullValue.toCheckedException(
+      final nullException = nullValue.toCheckedException(
         prefix: 'User',
-        message: (english: 'User not found', locale: null),
+        errorMessage: .new('User not found'),
       );
-      final output = exception.toString();
-      debugPrint(output);
-
-      expect(exception.value, isNull);
-      // nullValue(T?)에 대해 (Null as String?) 출력을 기대함
-      expect(exception.toString(), contains('value = null (Null as String?)'));
+      expect(nullException.value, isNull);
+      expect(
+        nullException.toString(),
+        contains('value = null (Null as String?)'),
+      );
     });
 
-    test('BaseExceptionOrNullX - UncheckedError 변환 확인', () {
+    test('toUncheckedError converts nullable value with StackTrace', () {
       int? criticalNull;
       final error = criticalNull.toUncheckedError(
         prefix: 'System',
-        message: (english: 'Fatal null', locale: null),
+        errorMessage: .new('Fatal null'),
       );
-      final output = error.toString();
-      debugPrint(output);
 
       expect(error.value, isNull);
       expect(error, isA<UncheckedError<int?>>());
+      expect(error.stackTrace, isNotNull);
+    });
+  });
+
+  group('ErrorMessage & Legacy Messages Backwards Compatibility', () {
+    test('normalizes null, empty, and whitespace-only locale to null', () {
+      const nullLocale = ErrorMessage('Error');
+      const emptyLocale = ErrorMessage('Error', locale: '');
+      const blankLocale = ErrorMessage('Error', locale: '   ');
+      const validLocale = ErrorMessage('Error', locale: '  오류 발생  ');
+
+      expect(nullLocale.normalizedLocale, isNull);
+      expect(nullLocale.hasLocale, isFalse);
+      expect(nullLocale.localizedOrEnglish, equals('Error'));
+
+      expect(emptyLocale.normalizedLocale, isNull);
+      expect(blankLocale.normalizedLocale, isNull);
+      expect(nullLocale, equals(blankLocale));
+      expect(nullLocale.hashCode, equals(blankLocale.hashCode));
+
+      expect(validLocale.normalizedLocale, equals('오류 발생'));
+      expect(validLocale.hasLocale, isTrue);
+      expect(validLocale.localizedOrEnglish, equals('오류 발생'));
+    });
+
+    test(
+      'legacy message record parameter automatically becomes ErrorMessage',
+      () {
+        final ex = 'uid'.toCheckedException(
+          prefix: 'User',
+          // ignore: deprecated_member_use
+          message: (english: 'User not found.', locale: '   '),
+        );
+
+        expect(ex.message, isA<ErrorMessage>());
+        expect(ex.message.english, equals('User not found.'));
+        expect(ex.message.normalizedLocale, isNull);
+        expect(ex.message.localizedOrEnglish, equals('User not found.'));
+        expect(ex.toString(), isNot(contains('[Locale]')));
+        expect((ex.toMap()['message'] as Map)['locale'], isNull);
+      },
+    );
+
+    test('errorMessage takes precedence when both errorMessage and message are given', () {
+      final ex = 'uid'.toCheckedException(
+        prefix: 'User',
+        errorMessage: .new('New message'),
+        // ignore: deprecated_member_use
+        message: (english: 'Old message', locale: null),
+      );
+
+      expect(ex.message.english, equals('New message'));
     });
   });
 }
