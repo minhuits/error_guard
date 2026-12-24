@@ -47,8 +47,16 @@ jobs:
         working-directory: packages/error_guard_bloc
         run: dart test
 
+      - name: Run error_guard_dio tests
+        working-directory: packages/error_guard_dio
+        run: dart test
+
       - name: Run error_guard_fpdart tests
         working-directory: packages/error_guard_fpdart
+        run: dart test
+
+      - name: Run error_guard_riverpod tests
+        working-directory: packages/error_guard_riverpod
         run: dart test
 
       - name: Validate pub publish dry-run (error_guard)
@@ -61,7 +69,17 @@ jobs:
         working-directory: packages/error_guard_bloc
         run: dart pub publish --dry-run
 
+      - name: Validate pub publish dry-run (error_guard_dio)
+        if: matrix.sdk == 'stable'
+        working-directory: packages/error_guard_dio
+        run: dart pub publish --dry-run
+
       - name: Validate pub publish dry-run (error_guard_fpdart)
         if: matrix.sdk == 'stable'
         working-directory: packages/error_guard_fpdart
+        run: dart pub publish --dry-run
+
+      - name: Validate pub publish dry-run (error_guard_riverpod)
+        if: matrix.sdk == 'stable'
+        working-directory: packages/error_guard_riverpod
         run: dart pub publish --dry-run

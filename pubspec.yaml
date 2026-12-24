@@ -8,4 +8,6 @@ workspace:
   - packages/error_guard
   - packages/error_guard/example
   - packages/error_guard_bloc
+  - packages/error_guard_dio
   - packages/error_guard_fpdart
+  - packages/error_guard_riverpod
