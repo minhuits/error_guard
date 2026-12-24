@@ -1,28 +1,22 @@
 import 'package:error_guard/error_guard.dart';
 import 'package:fpdart/fpdart.dart';
 
-class UserProfile {
-  final String name;
-
-  UserProfile(this.name);
-}
+class UserProfile(final String name);
 
 // 1. Repository layer returning Either
-Either<CheckedException<String?>, UserProfile> getUser(String? id) {
-  if (id == null) {
-    return Left(
-      id.toCheckedException(
-        prefix: 'Storage',
-        errorMessage: .new(
-          'ID is required to fetch user',
-          locale: '사용자 조회를 위해 ID가 필요합니다.',
+Either<CheckedException<String?>, UserProfile> getUser(String? id) =>
+    switch (id) {
+      null => Left(
+        id.toCheckedException(
+          prefix: 'Storage',
+          errorMessage: .new(
+            'ID is required to fetch user',
+            locale: '사용자 조회를 위해 ID가 필요합니다.',
+          ),
         ),
       ),
-    );
-  }
-
-  return Right(UserProfile('GuardAdmin'));
-}
+      final String _ => Right(UserProfile('GuardAdmin')),
+    };
 
 // 2. Business logic using TaskEither
 TaskEither<CheckedException<String?>, String> updateNickname(String? newName) {
@@ -53,7 +47,6 @@ void main() async {
   // Example 2: Handling TaskEither
   final task = updateNickname('');
   final taskResult = await task.run();
-
   taskResult.match(
     (e) => print('Task Failed:\n$e'),
     (s) => print('Task Success: $s'),

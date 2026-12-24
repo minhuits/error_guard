@@ -1,12 +1,7 @@
 import 'package:error_guard/error_guard.dart';
 
 // Mock model for demonstration
-class User {
-  final String id;
-  final String name;
-
-  User({required this.id, required this.name});
-
+class User({required final String id, required final String name}) {
   @override
   String toString() => 'User(id: $id, name: $name)';
 }
@@ -20,7 +15,6 @@ Future<void> main() async {
   print('[Case 1] CheckedException - Validation Logic');
   try {
     const int age = 16;
-
     age.throwCheckedIf(
       (v) => v < 19,
       prefix: 'Auth',
@@ -39,7 +33,6 @@ Future<void> main() async {
   print('\n[Case 2] UncheckedError - Critical Developer Error');
   try {
     const String? apiKey = null;
-
     apiKey.throwUncheckedIfNull(
       prefix: 'Config',
       errorMessage: .new(
@@ -60,12 +53,10 @@ Future<void> main() async {
   print('\n[Case 3] Type Promotion');
   try {
     final String? nullableName = DateTime.now().year > 0 ? 'Gemini' : null;
-
     final String name = nullableName.throwCheckedIfNull(
       prefix: 'Data',
       errorMessage: .new('Name is missing'),
     );
-
     print('Promoted Value: $name (Type: ${name.runtimeType})');
   } catch (e) {
     print(e);

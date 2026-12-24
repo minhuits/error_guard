@@ -241,25 +241,23 @@ final class const _OutOfError<T>({
   final dynamic end,
   final int? length,
 }) extends GenericUncheckedError<T> {
-  @override
-  String createMessage({required String errorPrefix}) {
-    final String base = super.createMessage(errorPrefix: errorPrefix);
-    final String info = {
-      'name': ?name,
-      'start': ?start,
-      'end': ?end,
-      'length': ?length,
-    }.entries.map((e) => '${e.key}: ${e.value}').join(', ');
-
-    return info.isNotEmpty ? '$base (Range: $info)' : base;
-  }
-
-  @override
-  Map<String, Object?> toMap() => {
-    ...super.toMap(),
+  Map<String, Object> get _rangeFields => {
     'name': ?name,
     'start': ?start,
     'end': ?end,
     'length': ?length,
   };
+
+  @override
+  String createMessage({required String errorPrefix}) {
+    final String base = super.createMessage(errorPrefix: errorPrefix);
+    final String info = _rangeFields.entries
+        .map((e) => '${e.key}: ${e.value}')
+        .join(', ');
+
+    return info.isNotEmpty ? '$base (Range: $info)' : base;
+  }
+
+  @override
+  Map<String, Object?> toMap() => {...super.toMap(), ..._rangeFields};
 }
