@@ -4,7 +4,8 @@
 
 ### Added
 
-* **Public API Exports**: Exported `ErrorMessage`, `GenericCheckedException`, `GenericUncheckedError`, `DartExceptionMessage`, `DartErrorMessage`, `Messages`, and `MessagesX` from `package:error_guard/error_guard.dart`.
+* **Public API Exports**: Exported `ErrorMessage`, `CustomCheckedException`, `CustomUncheckedError`, `GenericCheckedException`, `GenericUncheckedError`, `DartExceptionMessage`, `DartErrorMessage`, `Messages`, and `MessagesX` from `package:error_guard/error_guard.dart`.
+* **Custom Domain Subclassing**: Added `abstract base class CustomCheckedException<T>` and `abstract base class CustomUncheckedError<T>` so applications can define strongly typed custom exceptions/errors while preserving `sealed` exhaustiveness on `CheckedException` and `UncheckedError`.
 * **Null-Safe `ErrorMessage` (`errorMessage` parameter)**: Added immutable `ErrorMessage` value class (with Primary Constructor, `normalizedLocale`, `hasLocale`, `localizedOrEnglish`, `isEmpty`, `const ErrorMessage.empty()`, `ErrorMessage.fromRecord(...)`, `toRecord()`) and `errorMessage: .new('...')` parameter across factories and extensions.
 * **Zero-Edit Backwards Compatibility**: Kept legacy `message: (english: ..., locale: ...)` record parameter (marked `@Deprecated('Use errorMessage instead.')`) and automatically converted it to `ErrorMessage` internally.
 * **Unified Factory Constructors**: Added `CheckedException.create`, `CheckedException.dartCore`, `UncheckedError.create`, and `UncheckedError.dartCore` supporting dot shorthands (e.g., `info: .format`, `info: .outOfRange`).

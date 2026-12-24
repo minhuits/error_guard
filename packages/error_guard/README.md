@@ -8,7 +8,7 @@ Beyond simple `if-throw` statements, it improves debugging and observability thr
 
 ## 🌟 Key Features
 
-* **Type-Based Separation**: Clearly distinguishes between `CheckedException` (predictable business logic failures) and `UncheckedError` (unexpected programmer/system defects with `StackTrace`).
+* **Type-Based Separation & Safe Extensibility**: Distinguishes between `CheckedException` and `UncheckedError` while providing `CustomCheckedException` and `CustomUncheckedError` (`abstract base class`) for strongly typed domain exceptions without losing `sealed` exhaustiveness.
 * **Null-Safe `ErrorMessage` with Backwards Compatibility**: Pass `errorMessage: .new('...')` without `locale: null`, while legacy `message: (english: '...', locale: null)` calls continue working and automatically convert into `ErrorMessage`.
 * **Dart Core Templates**: Wrap standard `dart:core` exceptions and errors (`FormatException`, `ArgumentError`, `RangeError`, `IndexError`, `ParallelWaitError`, etc.) with dot shorthands (`.format`, `.outOfRange`, `.parallelWait`).
 * **Intelligent Type Tracking**: Compares the expected static type (`T`) with the actual `runtimeType` to produce logs such as `value = null (Null as String?)`.
@@ -108,6 +108,26 @@ try {
 
   print(ex);
   print(ex.toMap());
+}
+```
+
+### 6. Custom Domain Exceptions (`CustomCheckedException` / `CustomUncheckedError`)
+
+Extend `CustomCheckedException` or `CustomUncheckedError` when you need strongly typed domain exceptions while keeping `CheckedException` / `UncheckedError` exhaustive pattern matching.
+
+```dart
+final class AuthException extends CustomCheckedException<String> {
+  final int statusCode;
+
+  const AuthException({
+    required super.value,
+    required this.statusCode,
+    super.message,
+    super.cause,
+  }) : super(prefix: 'Auth');
+
+  @override
+  Map<String, Object?> toMap() => {...super.toMap(), 'statusCode': statusCode};
 }
 ```
 

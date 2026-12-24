@@ -1,6 +1,36 @@
 import 'package:error_guard/error_guard.dart';
 import 'package:test/test.dart';
 
+final class _AuthDomainException extends CustomCheckedException<String> {
+  final int statusCode;
+
+  const _AuthDomainException({
+    required super.value,
+    required this.statusCode,
+    super.message,
+  }) : super(prefix: 'Auth');
+
+  @override
+  Map<String, Object?> toMap() => {...super.toMap(), 'statusCode': statusCode};
+}
+
+final class _InvariantDomainError extends CustomUncheckedError<int> {
+  final String invariantName;
+
+  const _InvariantDomainError({
+    required super.value,
+    required this.invariantName,
+    super.message,
+    super.stackTrace,
+  }) : super(prefix: 'Invariant');
+
+  @override
+  Map<String, Object?> toMap() => {
+        ...super.toMap(),
+        'invariantName': invariantName,
+      };
+}
+
 void main() {
   group('Dart Core Factories & Dot Shorthands', () {
     test('CheckedException.dartCore creates FormatException with offset', () {
@@ -205,5 +235,48 @@ void main() {
         );
       },
     );
+  });
+
+  group('CustomCheckedException & CustomUncheckedError', () {
+    test('supports custom CheckedException subclass and exhaustive switch', () {
+      const CheckedException<String> ex = _AuthDomainException(
+        value: 'expired_token',
+        statusCode: 401,
+        message: ErrorMessage('Token expired.', locale: '토큰이 만료되었습니다.'),
+      );
+
+      final String label = switch (ex) {
+        GenericCheckedException<String>() => 'generic',
+        CustomCheckedException<String>() => 'custom:${ex.prefix}',
+      };
+
+      expect(label, equals('custom:Auth'));
+      expect(ex, isA<_AuthDomainException>());
+      expect(
+        ex.toString(),
+        contains('AuthException: value = expired_token (String)'),
+      );
+      expect(ex.toString(), contains('[Locale] 토큰이 만료되었습니다.'));
+      expect(ex.toMap()['statusCode'], equals(401));
+    });
+
+    test('supports custom UncheckedError subclass and exhaustive switch', () {
+      final UncheckedError<int> err = _InvariantDomainError(
+        value: -1,
+        invariantName: 'nonNegativeBalance',
+        message: const ErrorMessage('Balance cannot be negative.'),
+        stackTrace: StackTrace.current,
+      );
+
+      final String label = switch (err) {
+        GenericUncheckedError<int>() => 'generic',
+        CustomUncheckedError<int>() => 'custom:${err.prefix}',
+      };
+
+      expect(label, equals('custom:Invariant'));
+      expect(err, isA<_InvariantDomainError>());
+      expect(err.stackTrace, isNotNull);
+      expect(err.toMap()['invariantName'], equals('nonNegativeBalance'));
+    });
   });
 }

@@ -9,6 +9,8 @@
 export 'error_base_exception.dart'
     show
         CheckedException,
+        CustomCheckedException,
+        CustomUncheckedError,
         DartErrorMessage,
         DartExceptionMessage,
         ErrorGuardX,

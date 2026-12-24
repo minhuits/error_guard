@@ -74,6 +74,22 @@ final class GenericCheckedException<T> extends CheckedException<T> {
       info._create(value, locale: locale, cause: cause, offset: offset);
 }
 
+/// Extension point for defining custom domain [CheckedException] subclasses.
+///
+/// Extends [CheckedException] as an `abstract base class` so applications can
+/// define strongly typed domain exceptions while preserving [CheckedException]
+/// exhaustiveness (`GenericCheckedException` vs [CustomCheckedException]) and
+/// [BaseException] formatting invariants.
+abstract base class CustomCheckedException<T> extends CheckedException<T> {
+  /// Creates a [CustomCheckedException].
+  const CustomCheckedException({
+    required super.value,
+    required super.prefix,
+    super.message,
+    super.cause,
+  });
+}
+
 /// Predefined `dart:core` [Exception] templates with standard prefixes and
 /// default English messages.
 enum DartExceptionMessage {

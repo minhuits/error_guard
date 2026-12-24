@@ -3,6 +3,16 @@ import 'package:error_guard_fpdart/error_guard_fpdart.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:test/test.dart';
 
+final class _PaymentException extends CustomCheckedException<int> {
+  const _PaymentException({required super.value, super.message})
+      : super(prefix: 'Payment');
+}
+
+final class _FatalConfigError extends CustomUncheckedError<String> {
+  const _FatalConfigError({required super.value, super.stackTrace})
+      : super(prefix: 'Config');
+}
+
 void main() {
   group('FpGuardX & NullableFpGuardX', () {
     test('toEitherIfNull promotes nullable value or returns Left', () {
@@ -196,6 +206,37 @@ void main() {
           prefix: 'Async',
         ).run(),
         throwsA(isA<StateError>()),
+      );
+    });
+
+    test(
+        'FpErrorGuard preserves CustomCheckedException and propagates CustomUncheckedError',
+        () {
+      final result = FpErrorGuard.run<int>(
+        () => throw const _PaymentException(
+          value: 5000,
+          message: ErrorMessage('Insufficient funds.'),
+        ),
+        prefix: 'Fallback',
+      );
+
+      result.match(
+        (ex) {
+          expect(ex, isA<_PaymentException>());
+          expect(ex.prefix, equals('Payment'));
+        },
+        (_) => fail('Expected Left'),
+      );
+
+      expect(
+        () => FpErrorGuard.run<int>(
+          () => throw _FatalConfigError(
+            value: 'API_KEY',
+            stackTrace: StackTrace.current,
+          ),
+          prefix: 'Fallback',
+        ),
+        throwsA(isA<_FatalConfigError>()),
       );
     });
   });

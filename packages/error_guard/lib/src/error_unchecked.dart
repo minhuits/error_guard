@@ -113,6 +113,23 @@ final class GenericUncheckedError<T> extends UncheckedError<T> {
       );
 }
 
+/// Extension point for defining custom [UncheckedError] subclasses.
+///
+/// Extends [UncheckedError] as an `abstract base class` so applications can
+/// define custom invariant or system error types while preserving
+/// [UncheckedError] exhaustiveness (`GenericUncheckedError` vs
+/// [CustomUncheckedError]) and [BaseException] formatting invariants.
+abstract base class CustomUncheckedError<T> extends UncheckedError<T> {
+  /// Creates a [CustomUncheckedError].
+  const CustomUncheckedError({
+    required super.value,
+    required super.prefix,
+    super.message,
+    super.stackTrace,
+    super.cause,
+  });
+}
+
 /// Predefined `dart:core` [Error] templates with standard prefixes and
 /// default English messages.
 enum DartErrorMessage {
