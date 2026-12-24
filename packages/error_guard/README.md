@@ -9,7 +9,7 @@ Beyond simple `if-throw` statements, it improves debugging and observability thr
 ## 🌟 Key Features
 
 * **Type-Based Separation & Safe Extensibility**: Distinguishes between `CheckedException` (predictable business failures) and `UncheckedError` (programmer/system defects with `StackTrace`), while providing `CustomCheckedException` and `CustomUncheckedError` (`abstract base class`) for strongly typed domain exceptions without losing `sealed` exhaustiveness.
-* **Null-Safe `ErrorMessage` with Backwards Compatibility**: Omit `locale: null` cleanly with `const ErrorMessage('...')` (or `.new('...')` on Dart `3.10+`), while legacy `message: (english: '...', locale: null)` calls continue working and automatically convert into `ErrorMessage`.
+* **Flexible `ErrorMessage` (`Object? locale`)**: Omit `locale: null` cleanly with `const ErrorMessage('...')` (or `.new('...')` on Dart `3.10+`), pass plain localized strings OR typed `enum` error codes / i18n keys for UI-layer localization (`intl` / `slang`), while legacy `message: (english: '...', locale: null)` calls continue working automatically.
 * **Dart Core Templates**: Wrap standard `dart:core` exceptions and errors (`FormatException`, `ArgumentError`, `RangeError`, `IndexError`, `ParallelWaitError`, etc.) with structured metadata (`offset`, `name`, `start`, `end`, `length`).
 * **Intelligent Type Tracking**: Compares the expected static type (`T`) with the actual `runtimeType` to produce logs such as `value = null (Null as String?)`.
 * **Safe Type Promotion (Sync & Async)**: Validates nullable values (`T?` and `Future<T?>`) and immediately promotes them to non-nullable `T` without `!`.

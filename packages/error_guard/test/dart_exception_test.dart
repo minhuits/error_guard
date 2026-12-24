@@ -1,6 +1,8 @@
 import 'package:error_guard/error_guard.dart';
 import 'package:test/test.dart';
 
+enum _AuthErrorCode { tokenExpired, invalidCredentials }
+
 void main() {
   group('BaseException & createMessage', () {
     test('formats default message when both english and locale are empty', () {
@@ -273,6 +275,36 @@ void main() {
       );
 
       expect(ex.message.english, equals('New message'));
+    });
+
+    test('supports non-String Object? locale such as enum error codes', () {
+      const msg = ErrorMessage(
+        'Session token expired.',
+        locale: _AuthErrorCode.tokenExpired,
+      );
+
+      expect(msg.locale, equals(_AuthErrorCode.tokenExpired));
+      expect(msg.hasLocale, isTrue);
+      expect(msg.normalizedLocale, equals('_AuthErrorCode.tokenExpired'));
+      expect(msg.localizedOrEnglish, equals('_AuthErrorCode.tokenExpired'));
+      expect(
+        msg,
+        isNot(
+          equals(
+            const ErrorMessage(
+              'Session token expired.',
+              locale: _AuthErrorCode.invalidCredentials,
+            ),
+          ),
+        ),
+      );
+
+      final ex = 'tok'.toCheckedException(prefix: 'Auth', errorMessage: msg);
+      expect(ex.message.locale, equals(_AuthErrorCode.tokenExpired));
+      expect(
+        (ex.toMap()['message'] as Map)['locale'],
+        equals('_AuthErrorCode.tokenExpired'),
+      );
     });
   });
 }

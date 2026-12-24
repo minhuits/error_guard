@@ -43,18 +43,19 @@ extension MessagesX on Messages {
 /// An immutable, null-safe multi-language error message.
 ///
 /// Provides a required [english] description for system logging and an
-/// optional [locale] description for localized user-facing output.
+/// optional [locale] payload for localized user-facing output—supporting either
+/// a plain [String], an `enum` error code, or an i18n key object.
 ///
 /// On Dart 3.10+, callers can use dot shorthands (e.g. `errorMessage: .new('...')`).
 final class ErrorMessage {
   /// The English description message for system logging.
   final String english;
 
-  /// The raw optional localized description message.
-  final String? locale;
+  /// The optional localized message, error code enum, or i18n key object.
+  final Object? locale;
 
   /// Creates an [ErrorMessage] with a required [english] description and an
-  /// optional [locale] description.
+  /// optional [locale] payload.
   const ErrorMessage(this.english, {this.locale});
 
   /// Creates an empty [ErrorMessage].
@@ -64,34 +65,43 @@ final class ErrorMessage {
   ErrorMessage.fromRecord(Messages record)
       : this(record.english, locale: record.locale);
 
-  /// The trimmed [locale] message, or `null` when [locale] is `null`, empty,
-  /// or whitespace-only.
-  String? get normalizedLocale {
-    final String? trimmed = locale?.trim();
-    return (trimmed != null && trimmed.isNotEmpty) ? trimmed : null;
-  }
+  Object? get _canonicalLocale => switch (locale) {
+        final String s => s.trim().isEmpty ? null : s.trim(),
+        final Object? other => other,
+      };
 
-  /// Whether a non-empty [locale] message is present.
+  /// The normalized string representation of [locale], or `null` when [locale]
+  /// is `null`, empty, or a whitespace-only [String].
+  ///
+  /// Non-[String] objects (such as enum error codes or i18n keys) are
+  /// converted via [Object.toString].
+  String? get normalizedLocale => switch (locale) {
+        null => null,
+        final String s => s.trim().isEmpty ? null : s.trim(),
+        final Object other => other.toString(),
+      };
+
+  /// Whether a non-empty [locale] payload is present.
   bool get hasLocale => normalizedLocale != null;
 
-  /// The normalized [locale] message when available; otherwise [english].
+  /// The normalized [locale] string when available; otherwise [english].
   String get localizedOrEnglish => normalizedLocale ?? english;
 
   /// Whether both [english] and [normalizedLocale] are empty.
   bool get isEmpty => english.isEmpty && !hasLocale;
 
   /// Converts this [ErrorMessage] back into a legacy [Messages] record.
-  Messages toRecord() => (english: english, locale: locale);
+  Messages toRecord() => (english: english, locale: normalizedLocale);
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ErrorMessage &&
           english == other.english &&
-          normalizedLocale == other.normalizedLocale;
+          _canonicalLocale == other._canonicalLocale;
 
   @override
-  int get hashCode => Object.hash(english, normalizedLocale);
+  int get hashCode => Object.hash(english, _canonicalLocale);
 
   @override
   String toString() => localizedOrEnglish;
