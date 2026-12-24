@@ -1,50 +1,56 @@
-Here is the refined English README. I have polished the terminology, improved the formatting for better readability, and
-ensured all code snippets strictly follow the `locale: null` requirement.
-
 # Error Guard 🛡️
 
-`error_guard` is a professional error-handling library for Dart and Flutter designed to manage exceptions and errors
-declaratively and safely.
+`error_guard` is a declarative error-handling library for Dart and Flutter designed to manage exceptions and errors cleanly and safely using modern Dart 3.13+ idioms (**Primary Constructors**, **Dot Shorthands**, and **Null-Aware Elements**).
 
-Beyond simple `if-throw` statements, it maximizes debugging efficiency through **Type Promotion** and **Runtime Type
-Tracking**.
+Beyond simple `if-throw` statements, it improves debugging and observability through **Type Promotion**, **Runtime Type Tracking**, **Null-Safe `ErrorMessage`**, **Exception Chaining (`cause`)**, **Dart Core Templates**, **Async (`Future`) Guards**, and **Structured Logging (`toMap()`)**.
 
 ---
 
 ## 🌟 Key Features
 
-* **Type-Based Separation**: Clearly distinguishes between `CheckedException` (predictable business logic) and
-  `UncheckedError` (unexpected system/programmer errors).
-* **Intelligent Type Tracking**: Analyzes the gap between the expected type (`$T`) and the actual `runtimeType` to
-  provide precision logs like `Failed to parse null (Null as User)`.
-* **Safe Type Promotion**: Validates nullable data and immediately promotes it to a Non-nullable type, eliminating the
-  need for the `!` operator.
-* **Universal Conversion**: Effortlessly convert standard objects or even `null` values into structured exception
-  instances.
-* **Flexible Localization**: Supports mandatory English and optional local messages with clean, dynamic log formatting.
+* **Type-Based Separation**: Clearly distinguishes between `CheckedException` (predictable business logic failures) and `UncheckedError` (unexpected programmer/system defects with `StackTrace`).
+* **Null-Safe `ErrorMessage` with Backwards Compatibility**: Pass `errorMessage: .new('...')` without `locale: null`, while legacy `message: (english: '...', locale: null)` calls continue working and automatically convert into `ErrorMessage`.
+* **Dart Core Templates**: Wrap standard `dart:core` exceptions and errors (`FormatException`, `ArgumentError`, `RangeError`, `IndexError`, `ParallelWaitError`, etc.) with dot shorthands (`.format`, `.outOfRange`, `.parallelWait`).
+* **Intelligent Type Tracking**: Compares the expected static type (`T`) with the actual `runtimeType` to produce logs such as `value = null (Null as String?)`.
+* **Safe Type Promotion (Sync & Async)**: Validates nullable values (`T?` and `Future<T?>`) and immediately promotes them to non-nullable `T` without `!`.
+* **Exception Chaining (`cause`)**: Preserves original underlying exceptions when wrapping external failures.
+* **Structured Logging (`toMap()`)**: Exports structured maps ready for Sentry, Crashlytics, or JSON loggers.
 
 ---
 
 ## 🚀 Getting Started
 
-### 1. Null Check & Type Promotion (NullableCheckedX)
+### 1. Null Check & Type Promotion (`NullableErrorGuardX`)
 
-Safely validate nullable data and use it as a Non-nullable type immediately.
+Validate nullable data and promote it to a non-nullable type immediately.
 
 ```dart
 void processUser(User? user) {
-  // Returns as User type on success (User? -> User)
-  // Since 'locale' is String?, it must be explicitly marked as 'null' if not used.
+  // Returns User on success (User? -> User)
   final currentUser = user.throwCheckedIfNull(
     prefix: 'User',
-    message: (english: 'User profile not found.', locale: null),
+    errorMessage: .new('User profile not found.'),
   );
 
-  print(currentUser.name); // Safe to access; type is already promoted
+  print(currentUser.name);
 }
 ```
 
-### 2. Condition Validation (ThrowableX)
+### 2. Async Validation & Type Promotion (`FutureNullableErrorGuardX`)
+
+Chain validation directly on `Future<T?>` or `Future<T>` without extra parentheses.
+
+```dart
+Future<User> loadActiveUser(Future<User?> userFuture) async {
+  return userFuture.throwCheckedIfOrNull(
+    (u) => !u.isActive,
+    prefix: 'Auth',
+    errorMessage: .new('Active user not found.'),
+  );
+}
+```
+
+### 3. Condition Validation (`ErrorGuardX`)
 
 Declaratively throw exceptions when business rules are violated.
 
@@ -53,73 +59,63 @@ void validateAge(int age) {
   age.throwCheckedIf(
     (v) => v < 19,
     prefix: 'Auth',
-    message: (english: 'Adult certification required.', locale: 'Local message here'),
+    errorMessage: .new('Adult certification required.', locale: '성인 인증이 필요합니다.'),
   );
 }
 ```
 
-### 3. Complex Validation (IfOrNull)
+### 4. Dart Core Templates with Dot Shorthands
 
-Ensure a value exists AND satisfies a specific business rule simultaneously.
+Create or throw standardized `dart:core` exceptions and errors concisely.
 
 ```dart
-void validateEmail(String? inputEmail) {
-  final validEmail = inputEmail.throwCheckedIfOrNull(
-    (v) => !v.contains('@'),
-    prefix: 'Validation',
-    message: (english: 'Invalid email format.', locale: null),
+final formatEx = CheckedException.dartCore(
+  value: 'abc',
+  info: .format,
+  offset: 0,
+);
+
+final indexErr = UncheckedError.dartCore(
+  value: 10,
+  info: .outOfIndex,
+  name: 'items',
+  start: 0,
+  end: 4,
+  length: 5,
+);
+
+// Or directly via extension methods:
+final parsed = input.throwDartExceptionIf(
+  (v) => v.isEmpty,
+  info: .format,
+  offset: 0,
+);
+```
+
+### 5. Exception Chaining (`cause`) & Structured Logging (`toMap()`)
+
+Preserve original errors and export structured metadata for monitoring tools.
+
+```dart
+try {
+  int.parse('not-a-number');
+} catch (originalError) {
+  final ex = 'not-a-number'.toCheckedException(
+    prefix: 'Parsing',
+    errorMessage: .new('Failed to parse numeric input.'),
+    cause: originalError,
   );
+
+  print(ex);
+  print(ex.toMap());
 }
 ```
-
-### 4. Manual Conversion (BaseExceptionOrNullX)
-
-Convert existing objects or `null` into exception instances. Perfect for functional patterns like `fpdart`.
-
-```dart
-void checkData(String? data) {
-  if (data == null) {
-    // Convert null itself into a precision exception object
-    throw data.toCheckedException(
-      prefix: 'Data',
-      message: (english: 'Data is missing.', locale: null),
-    );
-  }
-}
-```
-
----
-
-## 🔍 Precision Debugging Logs
-
-`error_guard` tracks the actual runtime type to help you identify the exact cause of failure.
-
-* **English Only (Clean Output)**:
-    ```text
-    UserException: value = null (Null as User)
-    [English] User profile not found.
-    ```
-* **With Local Message**:
-    ```text
-    AuthException: value = null (Null as String?)
-    [English] Token is missing.
-    [Locale] 토큰이 존재하지 않습니다.
-    ```
-
----
-
-## 🛠️ Design Philosophy
-
-1. **CheckedException**: **Predictable failures** (e.g., network issues, validation errors) that the caller **must**
-   handle (Catch/Map).
-2. **UncheckedError**: **Programmer errors** (e.g., invalid arguments) that require code fixes. Automatically includes a
-   `StackTrace`.
 
 ---
 
 ## 📦 Installation & Exports
 
-Add it to your `pubspec.yaml` and import `error_guard.dart` to start guarding your code.
+Requires Dart SDK `^3.13.0`. Add `error_guard` to your `pubspec.yaml` and import:
 
 ```dart
 import 'package:error_guard/error_guard.dart';

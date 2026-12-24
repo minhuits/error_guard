@@ -9,15 +9,16 @@ class UserProfile {
 
 // 1. Repository layer returning Either
 Either<CheckedException<String?>, UserProfile> getUser(String? id) {
-  // Use manual conversion to bridge functional flow with structured exceptions
   if (id == null) {
-    return Left(id.toCheckedException(
-      prefix: 'Storage',
-      message: (
-        english: 'ID is required to fetch user',
-        locale: '사용자 조회를 위해 ID가 필요합니다.',
+    return Left(
+      id.toCheckedException(
+        prefix: 'Storage',
+        errorMessage: .new(
+          'ID is required to fetch user',
+          locale: '사용자 조회를 위해 ID가 필요합니다.',
+        ),
       ),
-    ));
+    );
   }
 
   return Right(UserProfile('GuardAdmin'));
@@ -26,12 +27,11 @@ Either<CheckedException<String?>, UserProfile> getUser(String? id) {
 // 2. Business logic using TaskEither
 TaskEither<CheckedException<String?>, String> updateNickname(String? newName) {
   return TaskEither<CheckedException<String?>, String>.fromEither(
-    // Explicitly provide type arguments to ensure compatibility with the return type
     newName == null || newName.isEmpty
         ? Left<CheckedException<String?>, String>(
             newName.toCheckedException(
               prefix: 'Validation',
-              message: (english: 'Name cannot be empty', locale: null),
+              errorMessage: .new('Name cannot be empty'),
             ),
           )
         : Right<CheckedException<String?>, String>(newName),

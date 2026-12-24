@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+* **Public API Exports**: Exported `ErrorMessage`, `GenericCheckedException`, `GenericUncheckedError`, `DartExceptionMessage`, `DartErrorMessage`, `Messages`, and `MessagesX` from `package:error_guard/error_guard.dart`.
+* **Null-Safe `ErrorMessage` (`errorMessage` parameter)**: Added immutable `ErrorMessage` value class (with Primary Constructor, `normalizedLocale`, `hasLocale`, `localizedOrEnglish`, `isEmpty`, `const ErrorMessage.empty()`, `ErrorMessage.fromRecord(...)`, `toRecord()`) and `errorMessage: .new('...')` parameter across factories and extensions.
+* **Zero-Edit Backwards Compatibility**: Kept legacy `message: (english: ..., locale: ...)` record parameter (marked `@Deprecated('Use errorMessage instead.')`) and automatically converted it to `ErrorMessage` internally.
+* **Unified Factory Constructors**: Added `CheckedException.create`, `CheckedException.dartCore`, `UncheckedError.create`, and `UncheckedError.dartCore` supporting dot shorthands (e.g., `info: .format`, `info: .outOfRange`).
+* **Latest `dart:core` Alignment**:
+  * Added `DartErrorMessage.parallelWait` for Dart 3 `ParallelWaitError`.
+  * Added internal `_ArgumentError` metadata (`name`) and enhanced `_OutOfError` metadata (`name`, `start`, `end`, `length`).
+* **Exception Chaining (`cause`)**: Added optional `Object? cause` to `BaseException`, factory constructors, and extension methods, automatically included in formatted output and `toMap()`.
+* **Structured Logging (`toMap()`)**: Added `toMap()` across `BaseException`, `CheckedException`, `UncheckedError`, and specialized `dart:core` subclasses using null-aware map elements (`'key': ?value`).
+* **Async (`Future`) Extensions**: Added `FutureErrorGuardX` (`Future<T>`) and `FutureNullableErrorGuardX` (`Future<T?>`) for direct `async`/`await` validation and type promotion.
+* **Dart Core Extension Helpers**: Added `toDartException`, `toDartError`, `throwDartExceptionIf`, and `throwDartErrorIf` to `ErrorGuardX`.
+
+### Changed
+
+* **Modern Dart 3.13+ Syntax Refactor**: Upgraded minimum Dart SDK to `^3.13.0` and migrated `ErrorMessage`, `BaseException`, `CheckedException`, `UncheckedError`, concrete subclasses, and `DartExceptionMessage`/`DartErrorMessage` enums to Primary Constructors, abbreviated constructors, dot shorthands, and null-aware map elements.
+* **Extension Consolidation**: Consolidated 5 overlapping synchronous extensions into `ErrorGuardX<T>` and `NullableErrorGuardX<T extends Object>`.
+* **Consistent Naming**: Unified `DartExceptionMessage` fields (`prefix`, `message`) and `dartCore` parameter names (`locale`) with `DartErrorMessage`.
+* **Removed Deprecated Core Entry**: Removed deprecated `DartExceptionMessage.integerDivisionByZero` (superseded by `UnsupportedError` in `dart:core`).
+
+### Fixed
+
+* **Runtime Dependency Cleanup**: Removed `dartdoc` from `dependencies` in `pubspec.yaml`.
+* **Locale-Only & Whitespace Formatting**: Fixed `createMessage` emitting an empty `[English]` line when only `locale` was provided, and normalized empty/whitespace-only `locale` values to `null`.
+* **Documentation & Examples**: Cleaned up `README.md` and updated `example/lib/main.dart` and `example/lib/fpdart_main.dart`.
+
 ## [1.0.3] - 2026-03-24
 
 ### Added
