@@ -43,6 +43,10 @@ jobs:
         working-directory: packages/error_guard
         run: dart test
 
+      - name: Run error_guard_bloc tests
+        working-directory: packages/error_guard_bloc
+        run: dart test
+
       - name: Run error_guard_fpdart tests
         working-directory: packages/error_guard_fpdart
         run: dart test
@@ -50,6 +54,11 @@ jobs:
       - name: Validate pub publish dry-run (error_guard)
         if: matrix.sdk == 'stable'
         working-directory: packages/error_guard
+        run: dart pub publish --dry-run
+
+      - name: Validate pub publish dry-run (error_guard_bloc)
+        if: matrix.sdk == 'stable'
+        working-directory: packages/error_guard_bloc
         run: dart pub publish --dry-run
 
       - name: Validate pub publish dry-run (error_guard_fpdart)

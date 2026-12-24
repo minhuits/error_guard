@@ -1,0 +1,25 @@
+name: error_guard_bloc
+description: BlocObserver routing, mixin, and BlocBase extensions for error_guard, automatically separating CheckedException and UncheckedError in Bloc and Cubit flows.
+version: 1.0.0
+homepage: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_bloc
+repository: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_bloc
+issue_tracker: https://github.com/minhuits/error_guard/issues
+topics:
+  - error-handling
+  - bloc
+  - state-management
+  - exceptions
+  - logging
+
+environment:
+  sdk: ^3.6.0
+
+resolution: workspace
+
+dependencies:
+  bloc: ^9.0.0
+  error_guard: ^1.1.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
