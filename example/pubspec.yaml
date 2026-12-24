@@ -3,7 +3,7 @@ description: Demonstrates how to use the error_guard package.
 publish_to: 'none' # 예제 프로젝트 자체는 배포하지 않음
 
 environment:
-  sdk: ^3.11.1
+  sdk: ^3.13.0
   flutter: ">=1.17.0"
 
 dependencies:
