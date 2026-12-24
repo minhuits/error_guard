@@ -249,7 +249,7 @@ void main() {
       () {
         final ex = 'uid'.toCheckedException(
           prefix: 'User',
-          // ignore: deprecated_member_use
+          // ignore: deprecated_member_use, deprecated_member_use_from_same_package
           message: (english: 'User not found.', locale: '   '),
         );
 
@@ -268,7 +268,7 @@ void main() {
       final ex = 'uid'.toCheckedException(
         prefix: 'User',
         errorMessage: ErrorMessage('New message'),
-        // ignore: deprecated_member_use
+        // ignore: deprecated_member_use, deprecated_member_use_from_same_package
         message: (english: 'Old message', locale: null),
       );
 
