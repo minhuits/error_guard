@@ -19,7 +19,7 @@ void main() {
       const exception = GenericCheckedException<int>(
         value: 404,
         prefix: 'Network',
-        message: .new('Not Found', locale: '찾을 수 없음'),
+        message: ErrorMessage('Not Found', locale: '찾을 수 없음'),
       );
 
       final output = exception.toString();
@@ -32,7 +32,7 @@ void main() {
       const exception = GenericCheckedException<int>(
         value: 500,
         prefix: 'Server',
-        message: .new('Internal Error'),
+        message: ErrorMessage('Internal Error'),
       );
 
       final output = exception.toString();
@@ -44,7 +44,7 @@ void main() {
       const exception = GenericCheckedException<String>(
         value: 'bad',
         prefix: 'Validation',
-        message: .new('', locale: '유효하지 않은 입력입니다.'),
+        message: ErrorMessage('', locale: '유효하지 않은 입력입니다.'),
       );
 
       final output = exception.toString();
@@ -57,7 +57,7 @@ void main() {
       final exception = CheckedException.create(
         value: '{bad}',
         prefix: 'Json',
-        errorMessage: .new('Failed to decode JSON.'),
+        errorMessage: ErrorMessage('Failed to decode JSON.'),
         cause: original,
       );
 
@@ -72,7 +72,7 @@ void main() {
       final exception = CheckedException<String?>.create(
         value: null,
         prefix: 'Parsing',
-        errorMessage: .new('Parse failed', locale: '파싱 실패'),
+        errorMessage: ErrorMessage('Parse failed', locale: '파싱 실패'),
         cause: cause,
       );
 
@@ -89,12 +89,14 @@ void main() {
       expect(map['cause'], equals(cause.toString()));
     });
 
-    test('toMap returns structured metadata including stackTrace for UncheckedError', () {
+    test(
+        'toMap returns structured metadata including stackTrace for UncheckedError',
+        () {
       final trace = StackTrace.current;
       final error = UncheckedError<int>.create(
         value: -1,
         prefix: 'Invariant',
-        errorMessage: .new('Negative count'),
+        errorMessage: ErrorMessage('Negative count'),
         stackTrace: trace,
       );
 
@@ -172,7 +174,9 @@ void main() {
   });
 
   group('ErrorGuardX (Conversion & Conditional Throwing)', () {
-    test('throwCheckedIf throws when condition is true and returns value otherwise', () {
+    test(
+        'throwCheckedIf throws when condition is true and returns value otherwise',
+        () {
       const score = 50;
       expect(
         () => score.throwCheckedIf((v) => v < 60, prefix: 'Grade'),
@@ -189,7 +193,7 @@ void main() {
     test('toCheckedException converts non-null and nullable values', () {
       final exception = 'Timeout'.toCheckedException(
         prefix: 'Conn',
-        errorMessage: .new('Connection timeout'),
+        errorMessage: ErrorMessage('Connection timeout'),
       );
       expect(exception.value, equals('Timeout'));
       expect(exception.prefix, equals('Conn'));
@@ -197,7 +201,7 @@ void main() {
       String? nullValue;
       final nullException = nullValue.toCheckedException(
         prefix: 'User',
-        errorMessage: .new('User not found'),
+        errorMessage: ErrorMessage('User not found'),
       );
       expect(nullException.value, isNull);
       expect(
@@ -210,7 +214,7 @@ void main() {
       int? criticalNull;
       final error = criticalNull.toUncheckedError(
         prefix: 'System',
-        errorMessage: .new('Fatal null'),
+        errorMessage: ErrorMessage('Fatal null'),
       );
 
       expect(error.value, isNull);
@@ -258,10 +262,12 @@ void main() {
       },
     );
 
-    test('errorMessage takes precedence when both errorMessage and message are given', () {
+    test(
+        'errorMessage takes precedence when both errorMessage and message are given',
+        () {
       final ex = 'uid'.toCheckedException(
         prefix: 'User',
-        errorMessage: .new('New message'),
+        errorMessage: ErrorMessage('New message'),
         // ignore: deprecated_member_use
         message: (english: 'Old message', locale: null),
       );

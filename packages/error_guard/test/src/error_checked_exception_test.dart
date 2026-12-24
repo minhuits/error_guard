@@ -6,7 +6,7 @@ void main() {
     test('CheckedException.dartCore creates FormatException with offset', () {
       final ex = CheckedException.dartCore(
         value: '2026-99-99',
-        info: .format,
+        info: DartExceptionMessage.format,
         locale: '잘못된 날짜 형식입니다.',
         offset: 5,
       );
@@ -27,7 +27,7 @@ void main() {
       () {
         final err = UncheckedError.dartCore(
           value: -10,
-          info: .argument,
+          info: DartErrorMessage.argument,
           name: 'timeoutMs',
           stackTrace: StackTrace.current,
         );
@@ -40,10 +40,12 @@ void main() {
       },
     );
 
-    test('UncheckedError.dartCore creates IndexError with range and length metadata', () {
+    test(
+        'UncheckedError.dartCore creates IndexError with range and length metadata',
+        () {
       final err = UncheckedError.dartCore(
         value: 10,
-        info: .outOfIndex,
+        info: DartErrorMessage.outOfIndex,
         name: 'items',
         start: 0,
         end: 4,
@@ -68,7 +70,7 @@ void main() {
       final cause = StateError('worker 2 failed');
       final err = UncheckedError.dartCore(
         value: const ['task1', 'task2'],
-        info: .parallelWait,
+        info: DartErrorMessage.parallelWait,
         cause: cause,
       );
 
@@ -82,14 +84,15 @@ void main() {
     test(
       'toDartException and throwDartExceptionIf work with dot shorthands',
       () {
-        final ex = 'abc'.toDartException(info: .format, offset: 1);
+        final ex =
+            'abc'.toDartException(info: DartExceptionMessage.format, offset: 1);
         expect(ex.prefix, equals('Format'));
         expect(ex.toMap()['offset'], equals(1));
 
         expect(
           () => 'abc'.throwDartExceptionIf(
             (v) => int.tryParse(v) == null,
-            info: .format,
+            info: DartExceptionMessage.format,
             offset: 0,
           ),
           throwsA(isA<CheckedException<String>>()),
@@ -98,7 +101,7 @@ void main() {
         expect(
           '42'.throwDartExceptionIf(
             (v) => int.tryParse(v) == null,
-            info: .format,
+            info: DartExceptionMessage.format,
           ),
           equals('42'),
         );
@@ -106,7 +109,8 @@ void main() {
     );
 
     test('toDartError and throwDartErrorIf work with dot shorthands', () {
-      final err = 100.toDartError(info: .outOfRange, start: 0, end: 10);
+      final err =
+          100.toDartError(info: DartErrorMessage.outOfRange, start: 0, end: 10);
       expect(err.prefix, equals('Range'));
       expect(err.stackTrace, isNotNull);
       expect(err.toMap()['end'], equals(10));
@@ -114,7 +118,7 @@ void main() {
       expect(
         () => 100.throwDartErrorIf(
           (v) => v > 10,
-          info: .outOfRange,
+          info: DartErrorMessage.outOfRange,
           start: 0,
           end: 10,
         ),
@@ -192,7 +196,7 @@ void main() {
         await expectLater(
           badIndex.throwDartErrorIf(
             (i) => i < 0,
-            info: .outOfIndex,
+            info: DartErrorMessage.outOfIndex,
             start: 0,
             end: 3,
             length: 4,

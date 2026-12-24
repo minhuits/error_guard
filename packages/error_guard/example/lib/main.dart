@@ -1,7 +1,11 @@
 import 'package:error_guard/error_guard.dart';
 
 // Mock model for demonstration
-class User({required final String id, required final String name}) {
+class User {
+  final String id;
+  final String name;
+
+  const User({required this.id, required this.name});
   @override
   String toString() => 'User(id: $id, name: $name)';
 }
@@ -18,7 +22,7 @@ Future<void> main() async {
     age.throwCheckedIf(
       (v) => v < 19,
       prefix: 'Auth',
-      errorMessage: .new(
+      errorMessage: const ErrorMessage(
         'Access denied: User must be 19 or older.',
         locale: '접근 거부: 19세 이상만 이용 가능합니다.',
       ),
@@ -35,7 +39,7 @@ Future<void> main() async {
     const String? apiKey = null;
     apiKey.throwUncheckedIfNull(
       prefix: 'Config',
-      errorMessage: .new(
+      errorMessage: const ErrorMessage(
         'API Key is missing. Check your environment variables.',
         locale: 'API 키가 누락되었습니다. 환경 변수를 확인하세요.',
       ),
@@ -55,7 +59,7 @@ Future<void> main() async {
     final String? nullableName = DateTime.now().year > 0 ? 'Gemini' : null;
     final String name = nullableName.throwCheckedIfNull(
       prefix: 'Data',
-      errorMessage: .new('Name is missing'),
+      errorMessage: const ErrorMessage('Name is missing'),
     );
     print('Promoted Value: $name (Type: ${name.runtimeType})');
   } catch (e) {
@@ -68,7 +72,7 @@ Future<void> main() async {
   print('\n[Case 4] Dart Core Templates (Dot Shorthands)');
   final formatEx = CheckedException.dartCore(
     value: 'invalid-date',
-    info: .format,
+    info: DartExceptionMessage.format,
     offset: 7,
     locale: '날짜 형식이 올바르지 않습니다.',
   );
@@ -76,7 +80,7 @@ Future<void> main() async {
 
   final rangeErr = UncheckedError.dartCore(
     value: 99,
-    info: .outOfIndex,
+    info: DartErrorMessage.outOfIndex,
     name: 'items',
     start: 0,
     end: 9,
@@ -93,7 +97,7 @@ Future<void> main() async {
   } catch (original) {
     final wrapped = 'abc'.toCheckedException(
       prefix: 'Parsing',
-      errorMessage: .new('Failed to parse integer.'),
+      errorMessage: const ErrorMessage('Failed to parse integer.'),
       cause: original,
     );
     print(wrapped);
@@ -108,7 +112,8 @@ Future<void> main() async {
   final String validEmail = await emailFuture.throwCheckedIfOrNull(
     (v) => !v.contains('@'),
     prefix: 'Validator',
-    errorMessage: .new('Invalid email format', locale: '잘못된 이메일 형식입니다.'),
+    errorMessage:
+        const ErrorMessage('Invalid email format', locale: '잘못된 이메일 형식입니다.'),
   );
   print('Async Validated Email: $validEmail');
 }

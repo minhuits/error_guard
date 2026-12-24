@@ -1,0 +1,16 @@
+name: error_guard_example
+description: Demonstrates how to use the error_guard package.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+resolution: workspace
+
+dependencies:
+  error_guard: ^1.1.0
+  fpdart: ^1.2.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

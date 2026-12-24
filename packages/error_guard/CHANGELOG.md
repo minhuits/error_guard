@@ -18,7 +18,7 @@
 
 ### Changed
 
-* **Modern Dart 3.13+ Syntax Refactor**: Upgraded minimum Dart SDK to `^3.13.0` and migrated `ErrorMessage`, `BaseException`, `CheckedException`, `UncheckedError`, concrete subclasses, and `DartExceptionMessage`/`DartErrorMessage` enums to Primary Constructors, abbreviated constructors, dot shorthands, and null-aware map elements.
+* **Wide Dart 3 Compatibility (`sdk: ^3.6.0`)**: Lowered minimum SDK constraint to `^3.6.0` for broad Dart/Flutter compatibility while keeping APIs Dot-Shorthand-friendly on Dart 3.10+.
 * **Extension Consolidation**: Consolidated 5 overlapping synchronous extensions into `ErrorGuardX<T>` and `NullableErrorGuardX<T extends Object>`.
 * **Consistent Naming**: Unified `DartExceptionMessage` fields (`prefix`, `message`) and `dartCore` parameter names (`locale`) with `DartErrorMessage`.
 * **Removed Deprecated Core Entry**: Removed deprecated `DartExceptionMessage.integerDivisionByZero` (superseded by `UnsupportedError` in `dart:core`).

@@ -6,7 +6,11 @@ part 'future_extension.dart';
 ErrorMessage _resolveErrorMessage(
   ErrorMessage? errorMessage,
   Messages? message,
-) => errorMessage ?? (message != null ? .fromRecord(message) : const .empty());
+) =>
+    errorMessage ??
+    (message != null
+        ? ErrorMessage.fromRecord(message)
+        : const ErrorMessage.empty());
 
 /// Legacy structured multi-language error message record from `v1.x`.
 ///
@@ -16,21 +20,24 @@ typedef Messages = ({String english, String? locale});
 
 /// Migration and null-safe helpers for legacy [Messages] records.
 extension MessagesX on Messages {
-  /// Converts this legacy [Messages] record into an [ErrorMessage].
-  ErrorMessage get toErrorMessage => ErrorMessage.fromRecord(this);
-
   /// The trimmed [locale] message, or `null` when [locale] is `null`, empty,
   /// or whitespace-only.
-  String? get normalizedLocale => toErrorMessage.normalizedLocale;
+  String? get normalizedLocale {
+    final String? trimmed = locale?.trim();
+    return (trimmed != null && trimmed.isNotEmpty) ? trimmed : null;
+  }
 
   /// Whether a non-empty [locale] message is present.
-  bool get hasLocale => toErrorMessage.hasLocale;
+  bool get hasLocale => normalizedLocale != null;
 
   /// The normalized [locale] message when available; otherwise [english].
-  String get localizedOrEnglish => toErrorMessage.localizedOrEnglish;
+  String get localizedOrEnglish => normalizedLocale ?? english;
 
   /// Whether both [english] and [normalizedLocale] are empty.
-  bool get isEmpty => toErrorMessage.isEmpty;
+  bool get isEmpty => english.isEmpty && !hasLocale;
+
+  /// Converts this legacy [Messages] record into an [ErrorMessage].
+  ErrorMessage toErrorMessage() => ErrorMessage.fromRecord(this);
 }
 
 /// An immutable, null-safe multi-language error message.
@@ -38,19 +45,24 @@ extension MessagesX on Messages {
 /// Provides a required [english] description for system logging and an
 /// optional [locale] description for localized user-facing output.
 ///
-/// Supports Dart 3.10+ dot shorthands:
-/// ```dart
-/// user.throwCheckedIfNull(
-///   prefix: 'User',
-///   message: .new('User profile not found.'),
-/// );
-/// ```
-final class const ErrorMessage(final String english, {final String? locale}) {
+/// On Dart 3.10+, callers can use dot shorthands (e.g. `errorMessage: .new('...')`).
+final class ErrorMessage {
+  /// The English description message for system logging.
+  final String english;
+
+  /// The raw optional localized description message.
+  final String? locale;
+
+  /// Creates an [ErrorMessage] with a required [english] description and an
+  /// optional [locale] description.
+  const ErrorMessage(this.english, {this.locale});
+
   /// Creates an empty [ErrorMessage].
-  const new empty() : this('');
+  const ErrorMessage.empty() : this('');
 
   /// Creates an [ErrorMessage] from a legacy [Messages] record.
-  new fromRecord(Messages record) : this(record.english, locale: record.locale);
+  ErrorMessage.fromRecord(Messages record)
+      : this(record.english, locale: record.locale);
 
   /// The trimmed [locale] message, or `null` when [locale] is `null`, empty,
   /// or whitespace-only.
@@ -93,12 +105,27 @@ final class const ErrorMessage(final String english, {final String? locale}) {
 /// [cause] for exception chaining.
 ///
 /// Cannot be instantiated directly; use [CheckedException] or [UncheckedError].
-abstract final class const BaseException<T>({
-  required final T value,
-  required final String prefix,
-  required final ErrorMessage message,
-  final Object? cause,
-}) {
+abstract final class BaseException<T> {
+  /// The raw data that directly caused the exception or error.
+  final T value;
+
+  /// The name prefix representing the category of the failure.
+  final String prefix;
+
+  /// Detailed description messages for logging or user-facing display.
+  final ErrorMessage message;
+
+  /// The optional underlying error or exception that caused this failure.
+  final Object? cause;
+
+  /// Creates a [BaseException].
+  const BaseException({
+    required this.value,
+    required this.prefix,
+    required this.message,
+    this.cause,
+  });
+
   /// Generates a formatted error message string.
   ///
   /// Uses [errorPrefix] (such as `'Exception'` or `'Error'`) to construct a
@@ -131,11 +158,14 @@ abstract final class const BaseException<T>({
   /// Suitable for serialization to external monitoring services such as Sentry,
   /// Crashlytics, or structured JSON loggers.
   Map<String, Object?> toMap() => {
-    'prefix': prefix,
-    'value': value,
-    'expectedType': '$T',
-    'runtimeType': '${value.runtimeType}',
-    'message': {'english': message.english, 'locale': message.normalizedLocale},
-    'cause': ?cause?.toString(),
-  };
+        'prefix': prefix,
+        'value': value,
+        'expectedType': '$T',
+        'runtimeType': '${value.runtimeType}',
+        'message': {
+          'english': message.english,
+          'locale': message.normalizedLocale,
+        },
+        if (cause != null) 'cause': cause.toString(),
+      };
 }

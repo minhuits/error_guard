@@ -1,19 +1,10 @@
-name: error_guard
-description: A powerful, declarative error-handling library for Dart and Flutter with type promotion and precise runtime tracking.
-version: 1.1.0
-homepage: https://github.com/minhuits/error_guard
-repository: https://github.com/minhuits/error_guard
-issue_tracker: https://github.com/minhuits/error_guard/issues
-topics:
-  - error-handling
-  - exceptions
-  - logging
-  - utilities
-  - validation
+name: error_guard_workspace
+publish_to: none
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.6.0
 
-dev_dependencies:
-  lints: ^6.0.0
-  test: ^1.25.0
+workspace:
+  - packages/error_guard
+  - packages/error_guard/example
+  - packages/error_guard_fpdart

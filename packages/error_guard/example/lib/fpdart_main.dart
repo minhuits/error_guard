@@ -1,20 +1,24 @@
 import 'package:error_guard/error_guard.dart';
 import 'package:fpdart/fpdart.dart';
 
-class UserProfile(final String name);
+class UserProfile {
+  final String name;
+
+  const UserProfile(this.name);
+}
 
 // 1. Repository layer returning Either
 Either<CheckedException<String?>, UserProfile> getUser(String? id) =>
     switch (id) {
       null => Left(
-        id.toCheckedException(
-          prefix: 'Storage',
-          errorMessage: .new(
-            'ID is required to fetch user',
-            locale: '사용자 조회를 위해 ID가 필요합니다.',
+          id.toCheckedException(
+            prefix: 'Storage',
+            errorMessage: const ErrorMessage(
+              'ID is required to fetch user',
+              locale: '사용자 조회를 위해 ID가 필요합니다.',
+            ),
           ),
         ),
-      ),
       final String _ => Right(UserProfile('GuardAdmin')),
     };
 
@@ -25,7 +29,7 @@ TaskEither<CheckedException<String?>, String> updateNickname(String? newName) {
         ? Left<CheckedException<String?>, String>(
             newName.toCheckedException(
               prefix: 'Validation',
-              errorMessage: .new('Name cannot be empty'),
+              errorMessage: const ErrorMessage('Name cannot be empty'),
             ),
           )
         : Right<CheckedException<String?>, String>(newName),
