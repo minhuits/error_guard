@@ -1,0 +1,10 @@
+# Changelog
+
+## [1.0.0] - 2026-12-24
+
+### Added
+
+* **Type Aliases**: Added `GuardEither<T, R>`, `GuardTaskEither<T, R>`, `GuardResult<R>`, and `GuardTask<R>`.
+* **Functional Execution Guards**: Added `FpErrorGuard.run` and `FpErrorGuard.runAsync` capturing `CheckedException` and `Exception` into `Left` while letting `Error` and `UncheckedError` propagate.
+* **Value & Nullable Extensions**: Added `FpGuardX` (`toEitherIf`, `toDartEitherIf`, `toTaskEitherIf`, `toLeftChecked`) and `NullableFpGuardX` (`toEitherIfNull`, `toEitherIfOrNull`, `toTaskEitherIfNull`, `toTaskEitherIfOrNull`).
+* **Pipeline Bridges**: Added `OptionGuardX`, `EitherGuardX`, `TaskEitherGuardX`, and `FutureFpGuardX`.
