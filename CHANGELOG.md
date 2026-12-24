@@ -25,7 +25,8 @@
 
 ### Fixed
 
-* **Runtime Dependency Cleanup**: Removed `dartdoc` from `dependencies` in `pubspec.yaml`.
+* **Pure Dart Package & Dependency Cleanup**: Removed `flutter` and `dartdoc` runtime dependencies from `pubspec.yaml` (switched to `lints` and `test`), enabling full multi-platform support across Dart CLI, server, web, and Flutter apps.
+* **Package Size Cleanup**: Removed stale generated `doc/api/` HTML artifacts from the repository.
 * **Locale-Only & Whitespace Formatting**: Fixed `createMessage` emitting an empty `[English]` line when only `locale` was provided, and normalized empty/whitespace-only `locale` values to `null`.
 * **Documentation & Examples**: Cleaned up `README.md` and updated `example/lib/main.dart` and `example/lib/fpdart_main.dart`.
 

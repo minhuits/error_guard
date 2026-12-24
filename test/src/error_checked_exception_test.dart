@@ -1,5 +1,5 @@
 import 'package:error_guard/error_guard.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('Dart Core Factories & Dot Shorthands', () {
