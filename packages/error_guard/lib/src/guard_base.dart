@@ -1,6 +1,7 @@
 part 'extension_future.dart';
 part 'extension_sync.dart';
 part 'guard_checked.dart';
+part 'guard_dart_message.dart';
 part 'guard_message.dart';
 part 'guard_unchecked.dart';
 

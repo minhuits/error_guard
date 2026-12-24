@@ -90,43 +90,6 @@ abstract base class CustomCheckedException<T> extends CheckedException<T> {
   });
 }
 
-/// Predefined `dart:core` [Exception] templates with standard prefixes and
-/// default English messages.
-enum DartExceptionMessage {
-  /// Corresponds to [FormatException].
-  format(
-    prefix: 'Format',
-    message: 'The provided value does not match the expected format.',
-  );
-
-  /// The exception prefix name.
-  final String prefix;
-
-  /// The default English description message.
-  final String message;
-
-  const DartExceptionMessage({required this.prefix, required this.message});
-}
-
-extension _DartExceptionMessageX on DartExceptionMessage {
-  GenericCheckedException<T> _create<T>(
-    T value, {
-    int? offset,
-    String? locale,
-    Object? cause,
-  }) {
-    return switch (this) {
-      DartExceptionMessage.format => _FormatException<T>(
-          value: value,
-          prefix: prefix,
-          message: ErrorMessage(message, locale: locale),
-          cause: cause,
-          offset: offset,
-        ),
-    };
-  }
-}
-
 final class _FormatException<T> extends GenericCheckedException<T> {
   final int? offset;
 
