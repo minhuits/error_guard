@@ -18,7 +18,7 @@ resolution: workspace
 
 dependencies:
   bloc: ^9.0.0
-  error_guard: ^1.1.0
+  error_guard: ^1.2.0
 
 dev_dependencies:
   lints: ^5.0.0

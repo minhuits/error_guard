@@ -5,10 +5,21 @@ part 'fp_extensions.dart';
 part 'fp_typedefs.dart';
 
 ErrorMessage _resolveMessage(ErrorMessage? errorMessage, Messages? message) =>
-    errorMessage ??
-    (message != null
-        ? ErrorMessage.fromRecord(message)
-        : const ErrorMessage.empty());
+    ErrorMessage.resolve(errorMessage, legacyMessage: message);
+
+GuardResult<R> _wrapException<R>(
+  Exception error,
+  String prefix,
+  ErrorMessage errorMessage,
+) =>
+    Left<CheckedException<Object?>, R>(
+      CheckedException<Object?>.create(
+        value: error,
+        prefix: prefix,
+        errorMessage: errorMessage,
+        cause: error,
+      ),
+    );
 
 /// Functional execution guards that preserve the `error_guard` boundary
 /// between [CheckedException] and [UncheckedError] / [Error].
@@ -37,14 +48,8 @@ abstract final class FpErrorGuard {
     } on CheckedException<Object?> catch (e) {
       return Left<CheckedException<Object?>, R>(e);
     } on Exception catch (e) {
-      return Left<CheckedException<Object?>, R>(
-        CheckedException<Object?>.create(
-          value: e,
-          prefix: prefix,
-          errorMessage: _resolveMessage(errorMessage, message),
-          cause: e,
-        ),
-      );
+      return _wrapException<R>(
+          e, prefix, _resolveMessage(errorMessage, message));
     }
   }
 
@@ -69,14 +74,7 @@ abstract final class FpErrorGuard {
       } on CheckedException<Object?> catch (e) {
         return Left<CheckedException<Object?>, R>(e);
       } on Exception catch (e) {
-        return Left<CheckedException<Object?>, R>(
-          CheckedException<Object?>.create(
-            value: e,
-            prefix: prefix,
-            errorMessage: resolved,
-            cause: e,
-          ),
-        );
+        return _wrapException<R>(e, prefix, resolved);
       }
     });
   }

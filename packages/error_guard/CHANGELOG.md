@@ -2,6 +2,10 @@
 
 ## [1.2.0] - 2026-12-24
 
+### Added
+
+* **`ErrorMessage.resolve`**: Added a static helper to resolve `ErrorMessage?`, legacy `Messages?`, and fallback messages cleanly without duplicating resolution logic across companion packages.
+
 ### Changed
 
 * **Flexible `ErrorMessage.locale` (`Object?`)**: Widened `ErrorMessage.locale` from `String?` to `Object?` so applications can pass either a plain localized `String`, a typed `enum` error code, or an i18n key object (for `intl` / `slang` / ARB lookup in the UI layer). `normalizedLocale` and `toMap()` continue returning JSON-safe `String?`.

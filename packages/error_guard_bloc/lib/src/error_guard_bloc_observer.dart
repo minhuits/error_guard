@@ -4,10 +4,7 @@ import 'package:error_guard/error_guard.dart';
 part 'bloc_extensions.dart';
 
 ErrorMessage _resolveMessage(ErrorMessage? errorMessage, Messages? message) =>
-    errorMessage ??
-    (message != null
-        ? ErrorMessage.fromRecord(message)
-        : const ErrorMessage.empty());
+    ErrorMessage.resolve(errorMessage, legacyMessage: message);
 
 /// Callback invoked when a [BlocBase] reports a [CheckedException].
 typedef CheckedExceptionHandler = void Function(

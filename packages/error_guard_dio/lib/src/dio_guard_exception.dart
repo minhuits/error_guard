@@ -5,11 +5,12 @@ ErrorMessage _resolveDioMessage(
   DioException error,
   ErrorMessage? errorMessage,
   Messages? message,
-) {
-  if (errorMessage != null) return errorMessage;
-  if (message != null) return ErrorMessage.fromRecord(message);
-  return ErrorMessage(_defaultEnglishFor(error));
-}
+) =>
+    ErrorMessage.resolve(
+      errorMessage,
+      legacyMessage: message,
+      fallback: ErrorMessage(_defaultEnglishFor(error)),
+    );
 
 String _defaultEnglishFor(DioException error) => switch (error.type) {
       DioExceptionType.connectionTimeout => 'Connection timed out.',
@@ -149,10 +150,11 @@ extension DioFutureGuardX<T extends Object> on Future<Response<T>> {
     );
     return response.data.throwCheckedIfNull(
       prefix: prefix,
-      errorMessage: errorMessage ??
-          (message != null
-              ? ErrorMessage.fromRecord(message)
-              : const ErrorMessage('Response body was null.')),
+      errorMessage: ErrorMessage.resolve(
+        errorMessage,
+        legacyMessage: message,
+        fallback: const ErrorMessage('Response body was null.'),
+      ),
     );
   }
 }

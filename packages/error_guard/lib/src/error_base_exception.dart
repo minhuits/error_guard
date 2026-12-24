@@ -7,10 +7,7 @@ ErrorMessage _resolveErrorMessage(
   ErrorMessage? errorMessage,
   Messages? message,
 ) =>
-    errorMessage ??
-    (message != null
-        ? ErrorMessage.fromRecord(message)
-        : const ErrorMessage.empty());
+    ErrorMessage.resolve(errorMessage, legacyMessage: message);
 
 /// Legacy structured multi-language error message record from `v1.x`.
 ///
@@ -65,8 +62,21 @@ final class ErrorMessage {
   ErrorMessage.fromRecord(Messages record)
       : this(record.english, locale: record.locale);
 
+  /// Resolves an [ErrorMessage] from an optional [errorMessage], falling back
+  /// to a legacy [legacyMessage] record, and finally to [fallback].
+  static ErrorMessage resolve(
+    ErrorMessage? errorMessage, {
+    Messages? legacyMessage,
+    ErrorMessage fallback = const ErrorMessage.empty(),
+  }) =>
+      errorMessage ??
+      (legacyMessage != null
+          ? ErrorMessage.fromRecord(legacyMessage)
+          : fallback);
+
   Object? get _canonicalLocale => switch (locale) {
-        final String s => s.trim().isEmpty ? null : s.trim(),
+        final String s when s.trim().isEmpty => null,
+        final String s => s.trim(),
         final Object? other => other,
       };
 
@@ -75,11 +85,7 @@ final class ErrorMessage {
   ///
   /// Non-[String] objects (such as enum error codes or i18n keys) are
   /// converted via [Object.toString].
-  String? get normalizedLocale => switch (locale) {
-        null => null,
-        final String s => s.trim().isEmpty ? null : s.trim(),
-        final Object other => other.toString(),
-      };
+  String? get normalizedLocale => _canonicalLocale?.toString();
 
   /// Whether a non-empty [locale] payload is present.
   bool get hasLocale => normalizedLocale != null;
