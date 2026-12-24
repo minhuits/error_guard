@@ -201,8 +201,8 @@ Requires Dart SDK `^3.6.0` (Dot shorthands such as `.new('...')` and `.format` a
 
 ```yaml
 dependencies:
-  error_guard: ^1.1.0
-  error_guard_fpdart: ^1.0.0
+  error_guard: ^1.2.1
+  error_guard_fpdart: ^1.0.1
   fpdart: ^1.2.0
 ```
 

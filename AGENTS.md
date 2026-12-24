@@ -35,10 +35,10 @@ Follow these rules strictly when editing or adding code:
    - `BaseException.message` is `final ErrorMessage`.
    - Public APIs accept `ErrorMessage? errorMessage` alongside `@Deprecated('Use errorMessage instead.') Messages? message` and normalize blank/whitespace locales via `ErrorMessage.normalizedLocale`.
 4. **Dart `^3.6.0` Compatibility**
-   - All packages target `sdk: ^3.6.0` (verified in CI against both Dart `3.6.0` and `stable`).
+   - All packages declare `sdk: ^3.6.0` (the workspace CI tests Dart `3.7.0` and `stable`, because `riverpod: ^3.0.0` requires Dart `>=3.7.0`).
    - Do **not** use Dart 3.8+ null-aware map elements (`'k': ?v`), Dart 3.10+ dot shorthands (`.new(...)`, `.format`), or Dart 3.13+ primary constructors inside library or test files.
    - Keep public constructors and enums dot-shorthand-friendly so Dart 3.10+ consumers can still use `.new(...)` and `.format` at call sites.
-   - When testing deprecated APIs within the same package, suppress both codes for 3.6.0 + stable compatibility:
+   - When testing deprecated APIs within the same package, suppress both codes for `3.7.0` + `stable` compatibility:
      `// ignore: deprecated_member_use, deprecated_member_use_from_same_package`
 5. **Documentation, File Layout & Packaging Hygiene**
    - Use `lib/src/` **only when a package has 3 or more implementation files**; packages with 2 or fewer files MUST place them directly under `lib/` without a `src/` folder.
@@ -70,7 +70,7 @@ Before releasing any package, confirm 0 warnings:
 ## 5. Adding a New Companion Package
 
 1. Create `packages/error_guard_<name>/` with:
-   - `pubspec.yaml` (`sdk: ^3.6.0`, `resolution: workspace`, `error_guard: ^1.1.0`, `lints: ^5.0.0`, `test: ^1.25.0`)
+   - `pubspec.yaml` (`sdk: ^3.6.0`, `resolution: workspace`, `error_guard: ^1.2.1`, `lints: ^5.0.0`, `test: ^1.25.0`)
    - `analysis_options.yaml` (`include: package:lints/recommended.yaml`)
    - `LICENSE` (copied from root), `README.md`, `CHANGELOG.md`
    - `lib/error_guard_<name>.dart`, `lib/src/index.dart`, `example/main.dart`, `test/error_guard_<name>_test.dart`

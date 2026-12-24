@@ -4,7 +4,7 @@ Package-specific instructions for `packages/error_guard_fpdart`. See root [`../.
 
 ## Scope & Invariants
 
-- **Dependencies**: Pure Dart only (`error_guard: ^1.1.0`, `fpdart: ^1.2.0`, `sdk: ^3.6.0`). Do **not** depend on `flutter`.
+- **Dependencies**: Pure Dart only (`error_guard: ^1.2.1`, `fpdart: ^1.2.0`, `sdk: ^3.6.0`). Do **not** depend on `flutter`.
 - **Checked vs Unchecked Boundary (Critical)**:
   - `FpErrorGuard.run` and `FpErrorGuard.runAsync` MUST catch `CheckedException<Object?>` (passing it through untouched in `Left`) and `Exception` (wrapping with `cause`), and MUST **never** catch `Error` or `UncheckedError`.
 - **Type Alias Consistency**:

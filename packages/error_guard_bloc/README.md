@@ -100,8 +100,8 @@ Requires Dart SDK `^3.6.0`.
 ```yaml
 dependencies:
   bloc: ^9.0.0
-  error_guard: ^1.1.0
-  error_guard_bloc: ^1.0.0
+  error_guard: ^1.2.1
+  error_guard_bloc: ^1.0.1
 ```
 
 ```dart

@@ -4,7 +4,7 @@ Package-specific instructions for `packages/error_guard_bloc`. See root [`../../
 
 ## Scope & Invariants
 
-- **Dependencies**: Pure Dart only (`bloc: ^9.0.0`, `error_guard: ^1.1.0`, `sdk: ^3.6.0`). Do **not** depend on `flutter_bloc` or `flutter`.
+- **Dependencies**: Pure Dart only (`bloc: ^9.0.0`, `error_guard: ^1.2.1`, `sdk: ^3.6.0`). Do **not** depend on `flutter_bloc` or `flutter`.
 - **Respect `@protected` Boundaries**:
   - `BlocBase.addError` is `@protected`. Keep `ErrorGuardBlocMixin<S> on BlocBase<S>` as a `mixin` (never convert it to an `extension` that ignores `invalid_use_of_protected_member`).
 - **Observer Routing Rules**:
