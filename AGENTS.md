@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions and engineering invariants for AI coding agents working in the `error_guard` monorepo.
+Instructions and engineering invariants for AI coding agents working in the `error_guard` monorepo. See [`ROADMAP.md`](ROADMAP.md) for tracked follow-ups and agent-actionable improvement tasks.
 
 ## 1. Repository Overview & Core Philosophy
 
