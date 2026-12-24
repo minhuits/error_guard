@@ -152,17 +152,14 @@ abstract final class BaseException<T> {
         ? '($T)'
         : '(${value.runtimeType} as $T)';
 
-    final bool hasEnglish = message.english.isNotEmpty;
-    final String? normalizedLocale = message.normalizedLocale;
-    final bool hasLocale = normalizedLocale != null;
-
     if (message.isEmpty && cause == null) {
       return '$prefix: Failed to parse $value $typeInfo';
     }
 
+    final String? locale = message.normalizedLocale;
     final List<String> bodyParts = [
-      if (hasEnglish) '[English] ${message.english}',
-      if (hasLocale) '[Locale] $normalizedLocale',
+      if (message.english.isNotEmpty) '[English] ${message.english}',
+      if (locale != null) '[Locale] $locale',
       if (cause != null) '[Cause] $cause',
     ];
 
