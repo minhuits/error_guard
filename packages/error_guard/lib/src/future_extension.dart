@@ -1,4 +1,4 @@
-part of 'error_base_exception.dart';
+part of 'base_exception.dart';
 
 /// Asynchronous conditional throwing extensions for [Future] values.
 extension FutureErrorGuardX<T> on Future<T> {

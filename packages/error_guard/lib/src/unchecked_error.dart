@@ -1,4 +1,4 @@
-part of 'error_base_exception.dart';
+part of 'base_exception.dart';
 
 /// An unexpected error caused by programmer mistakes or broken invariants.
 ///

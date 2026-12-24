@@ -6,7 +6,7 @@
 // synchronous/asynchronous extensions, and null-safe ErrorMessage types.
 // ---------------------------------------------------------------------------
 
-export 'error_base_exception.dart'
+export 'base_exception.dart'
     show
         CheckedException,
         CustomCheckedException,

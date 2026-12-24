@@ -11,7 +11,7 @@ Package-specific instructions for `packages/error_guard`. See root [`../../AGENT
   - `CheckedException<T>` & `UncheckedError<T>` (`sealed class`) — exhaustive pattern matching MUST be preserved.
   - `GenericCheckedException<T>` & `GenericUncheckedError<T>` (`final class`).
   - `CustomCheckedException<T>` & `CustomUncheckedError<T>` (`abstract base class`) — the ONLY public subclassing entrypoints.
-- **Part Structure**: `lib/src/error_base_exception.dart` is the library root for `part` files (`error_checked_exception.dart`, `error_unchecked.dart`, `extension.dart`, `future_extension.dart`).
+- **Part Structure**: `lib/src/base_exception.dart` is the library root for `part` files (`error_message.dart`, `checked_exception.dart`, `unchecked_error.dart`, `sync_extension.dart`, `future_extension.dart`).
 - **Backwards Compatibility**: Keep `Messages` (`typedef`), `MessagesX`, and `@Deprecated('Use errorMessage instead.') Messages? message` parameters in factories and extensions; resolve via `_resolveErrorMessage(errorMessage, message)`.
 - **Dart Core Templates**: Keep `DartExceptionMessage` and `DartErrorMessage` aligned with current `dart:core` (do not re-add deprecated `IntegerDivisionByZeroException`).
 
