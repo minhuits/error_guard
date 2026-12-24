@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2] - 2026-12-24
+
+### Changed
+
+* **Internal Layout & Cleanup**: Reorganized `lib/src/` with consistent `guard_*` and `extension_*` prefixes (`guard_base`, `guard_checked`, `guard_message`, `guard_unchecked`, `extension_sync`, `extension_future`), simplified `BaseException.createMessage`, and consolidated unit tests into `core_test.dart` and `extensions_test.dart`.
+
 ## [1.2.1] - 2026-12-24
 
 ### Added

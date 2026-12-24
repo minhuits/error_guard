@@ -1,6 +1,6 @@
 name: error_guard_dio
 description: Dio companion package for error_guard, converting DioException into structured DioGuardException with HTTP metadata, type-promoted data guards, and an error-routing Interceptor.
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_dio
 repository: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_dio
 issue_tracker: https://github.com/minhuits/error_guard/issues

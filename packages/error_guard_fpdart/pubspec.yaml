@@ -1,6 +1,6 @@
 name: error_guard_fpdart
 description: Functional programming (fpdart) extensions and guards for error_guard, bridging Either, TaskEither, and Option with CheckedException and UncheckedError.
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_fpdart
 repository: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_fpdart
 issue_tracker: https://github.com/minhuits/error_guard/issues

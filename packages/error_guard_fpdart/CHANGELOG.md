@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1] - 2026-12-24
+
+### Changed
+
+* **Internal Deduplication & Layout**: Delegated message resolution to `ErrorMessage.resolve` (`error_guard: ^1.2.1`), deduplicated `FpErrorGuard` exception wrapping, and renamed `lib/src/fp_error_guard.dart` to `lib/src/fp_guard.dart`.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added
