@@ -39,6 +39,13 @@ jobs:
       - name: Run static analysis
         run: dart analyze --fatal-infos
 
+      - name: Verify lower-bound dependency compatibility (downgrade)
+        if: matrix.sdk == 'stable'
+        run: |
+          dart pub downgrade
+          dart analyze --fatal-infos
+          dart pub upgrade
+
       - name: Run error_guard tests
         working-directory: packages/error_guard
         run: dart test

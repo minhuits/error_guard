@@ -8,7 +8,7 @@ A declarative error-handling suite for Dart and Flutter (`sdk: ^3.6.0`, with ful
 | :--- | :--- | :--- |
 | [`error_guard`](packages/error_guard) | Zero-dependency core error-handling library with `CheckedException`, `UncheckedError`, `CustomCheckedException`, `CustomUncheckedError`, type promotion, `ErrorMessage`, `cause`, `toMap()`, and `Future` guards. | `1.2.3` |
 | [`error_guard_bloc`](packages/error_guard_bloc) | Optional [`bloc`](https://pub.dev/packages/bloc) companion package with `ErrorGuardBlocObserver`, `ErrorGuardBlocObserverMixin`, and `ErrorGuardBlocMixin`. | `1.0.1` |
-| [`error_guard_dio`](packages/error_guard_dio) | Optional [`dio`](https://pub.dev/packages/dio) companion package with `DioGuardException`, `guardDio`/`guardDioData`, and `ErrorGuardDioInterceptor`. | `1.0.1` |
+| [`error_guard_dio`](packages/error_guard_dio) | Optional [`dio`](https://pub.dev/packages/dio) companion package with `DioGuardException`, `guardDio`/`guardDioData`, and `ErrorGuardDioInterceptor`. | `1.0.2` |
 | [`error_guard_fpdart`](packages/error_guard_fpdart) | Optional [`fpdart`](https://pub.dev/packages/fpdart) companion package bridging `Either`, `TaskEither`, and `Option` with `error_guard`. | `1.0.1` |
 | [`error_guard_riverpod`](packages/error_guard_riverpod) | Optional [`riverpod`](https://pub.dev/packages/riverpod) companion package with `ErrorGuardProviderObserver` and `AsyncValue.whenGuarded`. | `1.0.1` |
 

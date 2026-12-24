@@ -4,7 +4,7 @@ Package-specific instructions for `packages/error_guard_dio`. See root [`../../A
 
 ## Scope & Invariants
 
-- **Dependencies**: Pure Dart only (`dio: ^5.0.0`, `error_guard: ^1.1.0`, `sdk: ^3.6.0`). Do **not** depend on `flutter`.
+- **Dependencies**: Pure Dart only (`dio: ^5.4.0`, `error_guard: ^1.2.1`, `sdk: ^3.6.0`). Do **not** depend on `flutter`.
 - **Cross-Version `DioExceptionType` Safety**:
   - Newer `dio` 5.x minors occasionally add enum members (e.g., `transformTimeout` in `dio 5.11+`). Always include a wildcard `_ =>` arm when switching on `DioExceptionType` so the package compiles across all `dio: ^5.0.0` versions.
 - **Structured HTTP Context**:

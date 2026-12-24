@@ -70,9 +70,9 @@ Requires Dart SDK `^3.6.0`.
 
 ```yaml
 dependencies:
-  dio: ^5.0.0
-  error_guard: ^1.1.0
-  error_guard_dio: ^1.0.0
+  dio: ^5.4.0
+  error_guard: ^1.2.1
+  error_guard_dio: ^1.0.2
 ```
 
 ```dart

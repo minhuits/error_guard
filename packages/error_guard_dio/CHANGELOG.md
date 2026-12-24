@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] - 2026-12-24
+
+### Fixed
+
+* **Dependency Lower Bound (`dio: ^5.4.0`)**: Tightened `dio` constraint from `^5.0.0` to `^5.4.0` so `DioException` and `DioExceptionType` are guaranteed to exist under `dart pub downgrade` analysis (fixes pub.dev 20/20 lower-bound compatibility score).
+
 ## [1.0.1] - 2026-12-24
 
 ### Changed

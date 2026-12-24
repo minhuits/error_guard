@@ -22,7 +22,7 @@ Install only the companion packages that match the project's stack:
 | Stack | Package | Reference |
 | :--- | :--- | :--- |
 | Core (required, 0 dependencies) | `error_guard: ^1.2.3` | This file |
-| HTTP (`dio`) | `error_guard_dio: ^1.0.1` | [Dio Guide](./references/dio.md) |
+| HTTP (`dio`) | `error_guard_dio: ^1.0.2` | [Dio Guide](./references/dio.md) |
 | Functional (`fpdart`) | `error_guard_fpdart: ^1.0.1` | [fpdart Guide](./references/fpdart.md) |
 | State (`bloc` / `flutter_bloc`) | `error_guard_bloc: ^1.0.1` | [Bloc Guide](./references/bloc.md) |
 | State (`riverpod` / `flutter_riverpod`) | `error_guard_riverpod: ^1.0.1` | [Riverpod Guide](./references/riverpod.md) |

@@ -1,6 +1,6 @@
 # `error_guard_dio` Reference
 
-Use `error_guard_dio` (`^1.0.1`) with `dio: ^5.0.0`.
+Use `error_guard_dio` (`^1.0.2`) with `dio: ^5.4.0`.
 
 ## 1. Guarding Requests & Promoting `response.data`
 
