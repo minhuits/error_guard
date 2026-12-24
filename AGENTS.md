@@ -40,7 +40,8 @@ Follow these rules strictly when editing or adding code:
    - Keep public constructors and enums dot-shorthand-friendly so Dart 3.10+ consumers can still use `.new(...)` and `.format` at call sites.
    - When testing deprecated APIs within the same package, suppress both codes for 3.6.0 + stable compatibility:
      `// ignore: deprecated_member_use, deprecated_member_use_from_same_package`
-5. **Documentation & Packaging Hygiene**
+5. **Documentation, File Layout & Packaging Hygiene**
+   - Use `lib/src/` **only when a package has 3 or more implementation files**; packages with 2 or fewer files MUST place them directly under `lib/` without a `src/` folder.
    - Document all public APIs with `///` following Effective Dart (concise first sentence, `[symbol]` references, no `@param`/`@return` tags).
    - Never commit generated `doc/api/` HTML artifacts.
    - Respect `@protected` boundaries (e.g., use `mixin` on `BlocBase` instead of ignoring `invalid_use_of_protected_member`).

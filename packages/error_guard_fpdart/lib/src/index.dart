@@ -6,7 +6,7 @@
 // and fpdart conversion/validation extensions for error_guard.
 // ---------------------------------------------------------------------------
 
-export 'fp_error_guard.dart'
+export 'fp_guard.dart'
     show
         CustomCheckedExceptionFpX,
         CustomGuardEither,

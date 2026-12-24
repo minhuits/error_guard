@@ -13,6 +13,7 @@ Package-specific instructions for `packages/error_guard_dio`. See root [`../../A
   - `ErrorGuardDioInterceptor.onError` MUST call `handler.next(err)` after invoking `onGuardException` so existing Dio interceptor chains are never broken.
 - **Checked vs Unchecked Boundary**:
   - `guardDio()` and `guardDioData()` catch **only** `DioException` (never swallow `Error` / `UncheckedError`).
+- **File Layout**: Single-file library (`lib/error_guard_dio.dart`) — do **not** introduce a `lib/src/` folder unless the package grows to 3+ implementation files.
 - **Tests**: Use an in-memory `HttpClientAdapter` stub; never make real network calls in unit tests.
 
 ## Verification

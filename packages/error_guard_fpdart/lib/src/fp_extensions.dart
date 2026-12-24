@@ -1,4 +1,4 @@
-part of 'fp_error_guard.dart';
+part of 'fp_guard.dart';
 
 /// Functional conversion extensions for any value (both non-null and nullable).
 extension FpGuardX<T> on T {

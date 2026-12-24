@@ -1,4 +1,4 @@
-part of 'error_guard_bloc_observer.dart';
+part of 'error_guard_bloc.dart';
 
 /// A mixin on [BlocBase] (both `Bloc` and `Cubit`) providing structured
 /// `error_guard` reporting helpers that respect Bloc's `@protected` `addError`

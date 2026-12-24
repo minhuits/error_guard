@@ -1,4 +1,4 @@
-part of 'fp_error_guard.dart';
+part of 'fp_guard.dart';
 
 /// An [Either] whose failure side is a typed [CheckedException] carrying [T].
 typedef GuardEither<T, R> = Either<CheckedException<T>, R>;

@@ -10,7 +10,7 @@ Package-specific instructions for `packages/error_guard_bloc`. See root [`../../
 - **Observer Routing Rules**:
   - `ErrorGuardBlocObserverMixin.onError` MUST call `super.onError(bloc, error, stackTrace)` and route `CheckedException` → `onCheckedException`, `UncheckedError` → `onUncheckedError` (using `error.stackTrace ?? stackTrace`), and all other errors → `onUnknownError`.
   - `ErrorGuardBlocObserver` MUST forward all lifecycle hooks (`onCreate`, `onEvent`, `onChange`, `onTransition`, `onError`, `onClose`) to `delegate` when provided.
-- **Public Exports**: Export all public types/mixins/typedefs via `lib/src/index.dart` (re-exported by `lib/error_guard_bloc.dart`).
+- **File Layout**: Has 2 library files (`lib/error_guard_bloc.dart` and `lib/bloc_mixin.dart`) — do **not** introduce a `lib/src/` folder unless the package grows to 3+ implementation files.
 
 ## Verification
 

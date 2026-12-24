@@ -11,6 +11,7 @@ Package-specific instructions for `packages/error_guard_fpdart`. See root [`../.
   - Keep `GuardEither<T, R>`, `GuardTaskEither<T, R>`, `GuardResult<R>`, `GuardTask<R>` for general `CheckedException`, and `CustomGuardEither<E, R>`, `CustomGuardTaskEither<E, R>`, `CustomGuardResult<R>`, `CustomGuardTask<R>` for `CustomCheckedException` subclasses.
 - **Custom Exception Type Preservation**:
   - `toCustom*` extensions and `CustomCheckedExceptionFpX` (`toLeft`, `toTaskLeft`) MUST preserve the concrete subtype `E extends CustomCheckedException<Object?>` on the `Left` side.
+- **File Layout**: Uses `lib/src/` (3 implementation files: `fp_extensions.dart`, `fp_guard.dart`, `fp_typedefs.dart` + `index.dart`).
 - **Backwards Compatibility**: Keep optional `@Deprecated('Use errorMessage instead.') Messages? message` parameters resolved via `_resolveMessage`.
 
 ## Verification

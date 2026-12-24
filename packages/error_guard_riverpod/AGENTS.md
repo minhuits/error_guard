@@ -10,6 +10,7 @@ Package-specific instructions for `packages/error_guard_riverpod`. See root [`..
   - `ErrorGuardProviderObserver.providerDidFail` MUST route `CheckedException` → `onCheckedException`, `UncheckedError` → `onUncheckedError` (preferring `error.stackTrace ?? stackTrace`), and all other errors → `onUnknownError`.
 - **`AsyncValue` Extensions**:
   - Keep `ErrorGuardAsyncValueX<T>` pure and side-effect free (`checkedExceptionOrNull`, `uncheckedErrorOrNull`, `hasCheckedException`, `hasUncheckedError`, `whenGuarded`).
+- **File Layout**: Single-file library (`lib/error_guard_riverpod.dart`) — do **not** introduce a `lib/src/` folder unless the package grows to 3+ implementation files.
 - **Tests**: Always dispose `ProviderContainer` via `addTearDown(container.dispose)`.
 
 ## Verification
