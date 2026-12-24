@@ -12,6 +12,10 @@ A declarative error-handling suite for Dart and Flutter (`sdk: ^3.6.0`, with ful
 | [`error_guard_fpdart`](packages/error_guard_fpdart) | Optional [`fpdart`](https://pub.dev/packages/fpdart) companion package bridging `Either`, `TaskEither`, and `Option` with `error_guard`. | `1.0.1` |
 | [`error_guard_riverpod`](packages/error_guard_riverpod) | Optional [`riverpod`](https://pub.dev/packages/riverpod) companion package with `ErrorGuardProviderObserver` and `AsyncValue.whenGuarded`. | `1.0.1` |
 
+## AI Agent Skill
+
+Using an AI coding agent (Antigravity, Claude Code, Cursor, Codex, etc.)? Copy [`skills/error-guard`](skills/error-guard) into your project's skills directory (e.g. `.agents/skills/error-guard`) so your agent follows `error_guard` best practices across core, `bloc`, `dio`, `fpdart`, and `riverpod`.
+
 ## Development
 
 This repository uses a Dart Pub Workspace (`sdk: ^3.6.0`):
