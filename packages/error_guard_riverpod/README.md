@@ -14,7 +14,7 @@ Works seamlessly with both pure Dart `riverpod` and `flutter_riverpod`.
 * **`ErrorGuardAsyncValueX` (`AsyncValue<T>` Extensions)**:
   * `whenGuarded(...)`: Exhaustively branches across `data`, `loading`, `checkedException`, `uncheckedError`, and `unknownError`.
   * `checkedExceptionOrNull`, `uncheckedErrorOrNull`, `hasCheckedException`, `hasUncheckedError`.
-* **Pure Dart**: Compatible with `riverpod: ^3.0.0` and `flutter_riverpod` (Dart SDK `>=3.7.0`).
+* **Pure Dart**: Compatible with `riverpod: ^3.0.0` and `flutter_riverpod` (`sdk: ^3.7.0`).
 
 ---
 
@@ -58,12 +58,12 @@ final message = asyncUser.whenGuarded(
 
 ## 📦 Installation
 
-Requires Dart SDK `>=3.7.0` (via `riverpod: ^3.0.0`).
+Requires Dart SDK `^3.7.0`.
 
 ```yaml
 dependencies:
   error_guard: ^1.2.1
-  error_guard_riverpod: ^2.0.0
+  error_guard_riverpod: ^2.0.1
   riverpod: ^3.0.0
 ```
 

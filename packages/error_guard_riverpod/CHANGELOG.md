@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.1] - 2026-12-24
+
+### Changed
+
+* Updated Dart SDK constraint and documentation to `^3.7.0` to match `riverpod: ^3.0.0`.
+
 ## [2.0.0] - 2026-12-24
 
 ### Breaking Changes
