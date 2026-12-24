@@ -1,13 +1,13 @@
 # Error Guard Monorepo 🛡️
 
-A declarative error-handling suite for Dart and Flutter built with modern Dart 3.13+ idioms.
+A declarative error-handling suite for Dart and Flutter (`sdk: ^3.6.0`, with full Dot Shorthands support on Dart `3.10+`).
 
 ## Packages
 
 | Package | Description | Version |
 | :--- | :--- | :--- |
-| [`error_guard`](packages/error_guard) | Zero-dependency core error-handling library with `CheckedException`, `UncheckedError`, type promotion, `ErrorMessage`, `cause`, `toMap()`, and `Future` guards. | `1.1.0` |
-| [`error_guard_fpdart`](packages/error_guard_fpdart) | Functional programming (`fpdart`) extensions and guards bridging `Either`, `TaskEither`, and `Option` with `error_guard`. | `1.0.0` |
+| [`error_guard`](packages/error_guard) | Zero-dependency core error-handling library with `CheckedException`, `UncheckedError`, `CustomCheckedException`, `CustomUncheckedError`, type promotion, `ErrorMessage`, `cause`, `toMap()`, and `Future` guards. | `1.1.0` |
+| [`error_guard_fpdart`](packages/error_guard_fpdart) | Optional [`fpdart`](https://pub.dev/packages/fpdart) companion package bridging `Either`, `TaskEither`, and `Option` with `error_guard`. | `1.0.0` |
 
 ## Development
 
@@ -16,5 +16,6 @@ This repository uses a Dart Pub Workspace (`sdk: ^3.6.0`):
 ```sh
 dart pub get
 dart analyze
-dart test packages/error_guard/test packages/error_guard_fpdart/test
+(cd packages/error_guard && dart test)
+(cd packages/error_guard_fpdart && dart test)
 ```
