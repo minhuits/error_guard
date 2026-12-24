@@ -146,3 +146,90 @@ extension _DartErrorMessageX on DartErrorMessage {
     };
   }
 }
+
+final class _FormatException<T> extends GenericCheckedException<T> {
+  final int? offset;
+
+  const _FormatException({
+    required super.value,
+    required super.prefix,
+    super.message,
+    super.cause,
+    this.offset,
+  });
+
+  @override
+  String createMessage({required String errorPrefix}) {
+    final String base = super.createMessage(errorPrefix: errorPrefix);
+    return offset != null ? '$base (at offset $offset)' : base;
+  }
+
+  @override
+  Map<String, Object?> toMap() => {
+        ...super.toMap(),
+        if (offset != null) 'offset': offset,
+      };
+}
+
+final class _ArgumentError<T> extends GenericUncheckedError<T> {
+  final String? name;
+
+  const _ArgumentError({
+    required super.value,
+    required super.prefix,
+    super.message,
+    super.stackTrace,
+    super.cause,
+    this.name,
+  });
+
+  @override
+  String createMessage({required String errorPrefix}) {
+    final String base = super.createMessage(errorPrefix: errorPrefix);
+    return name != null ? '$base (Argument: $name)' : base;
+  }
+
+  @override
+  Map<String, Object?> toMap() => {
+        ...super.toMap(),
+        if (name != null) 'name': name,
+      };
+}
+
+final class _OutOfError<T> extends GenericUncheckedError<T> {
+  final String? name;
+  final dynamic start;
+  final dynamic end;
+  final int? length;
+
+  const _OutOfError({
+    required super.value,
+    required super.prefix,
+    super.message,
+    super.stackTrace,
+    super.cause,
+    this.name,
+    this.start,
+    this.end,
+    this.length,
+  });
+
+  Map<String, Object> get _rangeFields => {
+        if (name != null) 'name': name!,
+        if (start != null) 'start': start as Object,
+        if (end != null) 'end': end as Object,
+        if (length != null) 'length': length!,
+      };
+
+  @override
+  String createMessage({required String errorPrefix}) {
+    final String base = super.createMessage(errorPrefix: errorPrefix);
+    final String info =
+        _rangeFields.entries.map((e) => '${e.key}: ${e.value}').join(', ');
+
+    return info.isNotEmpty ? '$base (Range: $info)' : base;
+  }
+
+  @override
+  Map<String, Object?> toMap() => {...super.toMap(), ..._rangeFields};
+}

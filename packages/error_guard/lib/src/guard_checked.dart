@@ -89,27 +89,3 @@ abstract base class CustomCheckedException<T> extends CheckedException<T> {
     super.cause,
   });
 }
-
-final class _FormatException<T> extends GenericCheckedException<T> {
-  final int? offset;
-
-  const _FormatException({
-    required super.value,
-    required super.prefix,
-    super.message,
-    super.cause,
-    this.offset,
-  });
-
-  @override
-  String createMessage({required String errorPrefix}) {
-    final String base = super.createMessage(errorPrefix: errorPrefix);
-    return offset != null ? '$base (at offset $offset)' : base;
-  }
-
-  @override
-  Map<String, Object?> toMap() => {
-        ...super.toMap(),
-        if (offset != null) 'offset': offset,
-      };
-}
