@@ -8,6 +8,11 @@
 
 export 'fp_error_guard.dart'
     show
+        CustomCheckedExceptionFpX,
+        CustomGuardEither,
+        CustomGuardResult,
+        CustomGuardTask,
+        CustomGuardTaskEither,
         EitherGuardX,
         FpErrorGuard,
         FpGuardX,

@@ -240,4 +240,94 @@ void main() {
       );
     });
   });
+
+  group('CustomCheckedException Typedefs & Extensions', () {
+    test('CustomCheckedExceptionFpX creates Left and TaskEither.left',
+        () async {
+      const ex = _PaymentException(
+        value: 1000,
+        message: ErrorMessage('Declined.'),
+      );
+
+      final CustomGuardEither<_PaymentException, String> left =
+          ex.toLeft<String>();
+      expect(left.isLeft(), isTrue);
+
+      final CustomGuardTaskEither<_PaymentException, String> taskLeft =
+          ex.toTaskLeft<String>();
+      final res = await taskLeft.run();
+      res.match(
+        (e) => expect(e, same(ex)),
+        (_) => fail('Expected Left'),
+      );
+    });
+
+    test('toCustomEitherIf / toCustomTaskEitherIf preserve concrete type',
+        () async {
+      final CustomGuardEither<_PaymentException, int> res =
+          0.toCustomEitherIf<_PaymentException>(
+        (amount) => amount <= 0,
+        (amount) => _PaymentException(value: amount),
+      );
+      res.match(
+        (e) => expect(e.value, equals(0)),
+        (_) => fail('Expected Left'),
+      );
+
+      final ok = await 500
+          .toCustomTaskEitherIf<_PaymentException>(
+            (amount) => amount <= 0,
+            (amount) => _PaymentException(value: amount),
+          )
+          .run();
+      expect(ok.getOrElse((_) => 0), equals(500));
+    });
+
+    test(
+        'toCustomEitherIfNull / toCustomEitherIfOrNull promote nullable values',
+        () async {
+      const int? missing = null;
+      final CustomGuardEither<_PaymentException, int> missingRes =
+          missing.toCustomEitherIfNull(
+        () => const _PaymentException(value: 0),
+      );
+      expect(missingRes.isLeft(), isTrue);
+
+      int? valid = 100;
+      final CustomGuardEither<_PaymentException, int> okRes =
+          valid.toCustomEitherIfOrNull(
+        (v) => v <= 0,
+        (v) => _PaymentException(value: v ?? 0),
+      );
+      expect(okRes.getOrElse((_) => 0), equals(100));
+
+      final taskRes = await missing
+          .toCustomTaskEitherIfNull(() => const _PaymentException(value: 0))
+          .run();
+      expect(taskRes.isLeft(), isTrue);
+
+      final taskOrNullRes = await valid
+          .toCustomTaskEitherIfOrNull(
+            (v) => v > 50,
+            (v) => _PaymentException(value: v ?? 0),
+          )
+          .run();
+      expect(taskOrNullRes.isLeft(), isTrue);
+    });
+
+    test('Option.toCustomGuardEither / toCustomGuardTaskEither work cleanly',
+        () async {
+      const Option<int> none = None();
+      final res = none.toCustomGuardEither(
+        () => const _PaymentException(value: 0),
+      );
+      expect(res.isLeft(), isTrue);
+
+      const Option<int> some = Some(42);
+      final taskRes = await some
+          .toCustomGuardTaskEither(() => const _PaymentException(value: 0))
+          .run();
+      expect(taskRes.getOrElse((_) => 0), equals(42));
+    });
+  });
 }

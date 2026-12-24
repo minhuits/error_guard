@@ -78,6 +78,21 @@ extension FpGuardX<T> on T {
           cause: cause,
         ),
       );
+
+  /// Returns [Left] containing a concrete [CustomCheckedException] built by
+  /// [onError] if [condition] evaluates to `true`; otherwise returns [Right]
+  /// containing this value.
+  CustomGuardEither<E, T>
+      toCustomEitherIf<E extends CustomCheckedException<Object?>>(
+              bool Function(T value) condition, E Function(T value) onError) =>
+          condition(this) ? Left<E, T>(onError(this)) : Right<E, T>(this);
+
+  /// Returns a [CustomGuardTaskEither] failing with [onError] if [condition]
+  /// evaluates to `true`; otherwise completing with this value.
+  CustomGuardTaskEither<E, T>
+      toCustomTaskEitherIf<E extends CustomCheckedException<Object?>>(
+              bool Function(T value) condition, E Function(T value) onError) =>
+          TaskEither<E, T>.fromEither(toCustomEitherIf<E>(condition, onError));
 }
 
 /// Functional null-safety validation and non-nullable type promotion extensions
@@ -167,6 +182,46 @@ extension NullableFpGuardX<T extends Object> on T? {
           cause: cause,
         ),
       );
+
+  /// Returns [Left] containing a concrete [CustomCheckedException] built by
+  /// [onNull] if this value is `null`; otherwise returns [Right] promoted to
+  /// non-nullable [T].
+  CustomGuardEither<E, T>
+      toCustomEitherIfNull<E extends CustomCheckedException<Object?>>(
+          E Function() onNull) {
+    final T? current = this;
+    return current == null ? Left<E, T>(onNull()) : Right<E, T>(current);
+  }
+
+  /// Returns [Left] containing a concrete [CustomCheckedException] built by
+  /// [onError] if this value is `null` or satisfies [condition]; otherwise
+  /// returns [Right] promoted to non-nullable [T].
+  CustomGuardEither<E, T>
+      toCustomEitherIfOrNull<E extends CustomCheckedException<Object?>>(
+          bool Function(T value) condition, E Function(T? value) onError) {
+    final T? current = this;
+    if (current == null || condition(current)) {
+      return Left<E, T>(onError(current));
+    }
+    return Right<E, T>(current);
+  }
+
+  /// Returns a [CustomGuardTaskEither] promoting this nullable value to
+  /// non-nullable [T], or failing with [onNull] if `null`.
+  CustomGuardTaskEither<E, T>
+      toCustomTaskEitherIfNull<E extends CustomCheckedException<Object?>>(
+              E Function() onNull) =>
+          TaskEither<E, T>.fromEither(toCustomEitherIfNull<E>(onNull));
+
+  /// Returns a [CustomGuardTaskEither] promoting this nullable value to
+  /// non-nullable [T], or failing with [onError] if `null` or if [condition]
+  /// is `true`.
+  CustomGuardTaskEither<E, T>
+      toCustomTaskEitherIfOrNull<E extends CustomCheckedException<Object?>>(
+              bool Function(T value) condition, E Function(T? value) onError) =>
+          TaskEither<E, T>.fromEither(
+            toCustomEitherIfOrNull<E>(condition, onError),
+          );
 }
 
 /// Bridges [Option] values into [GuardEither] and [GuardTaskEither].
@@ -201,6 +256,29 @@ extension OptionGuardX<T> on Option<T> {
           cause: cause,
         ),
       );
+
+  /// Converts [Some] to [Right] and [None] to [Left] carrying a concrete
+  /// [CustomCheckedException] built by [onNone].
+  CustomGuardEither<E, T>
+      toCustomGuardEither<E extends CustomCheckedException<Object?>>(
+              E Function() onNone) =>
+          toEither(onNone);
+
+  /// Converts this [Option] into a [CustomGuardTaskEither].
+  CustomGuardTaskEither<E, T>
+      toCustomGuardTaskEither<E extends CustomCheckedException<Object?>>(
+              E Function() onNone) =>
+          TaskEither<E, T>.fromEither(toEither(onNone));
+}
+
+/// Functional helpers directly on [CustomCheckedException] instances.
+extension CustomCheckedExceptionFpX<E extends CustomCheckedException<Object?>>
+    on E {
+  /// Wraps this custom exception as a [Left] in a [CustomGuardEither].
+  CustomGuardEither<E, R> toLeft<R>() => Left<E, R>(this);
+
+  /// Wraps this custom exception as a failed [CustomGuardTaskEither].
+  CustomGuardTaskEither<E, R> toTaskLeft<R>() => TaskEither<E, R>.left(this);
 }
 
 /// Pipeline validation extensions for [GuardResult].

@@ -8,9 +8,9 @@ Bridges `Either`, `TaskEither`, and `Option` with `CheckedException` and `Unchec
 
 ## 🌟 Key Features
 
-* **Concise Type Aliases**: `GuardEither<T, R>`, `GuardTaskEither<T, R>`, `GuardResult<R>`, and `GuardTask<R>`.
-* **Value & Nullable Extensions**: `toEitherIf`, `toDartEitherIf`, `toEitherIfNull`, `toEitherIfOrNull`, `toTaskEitherIfNull`, `toTaskEitherIfOrNull`.
-* **Pipeline Bridges**: `Option.toGuardEither`, `Either.guardIf`, `TaskEither.guardIf`, and `Future.toGuardTaskEither`.
+* **Concise Type Aliases**: `GuardEither<T, R>`, `GuardTaskEither<T, R>`, `GuardResult<R>`, `GuardTask<R>`, `CustomGuardEither<E, R>`, and `CustomGuardTaskEither<E, R>`.
+* **Value & Nullable Extensions**: `toEitherIf`, `toDartEitherIf`, `toEitherIfNull`, `toEitherIfOrNull`, `toTaskEitherIfNull`, `toTaskEitherIfOrNull`, plus `toCustom*` variants for `CustomCheckedException` subclasses.
+* **Pipeline Bridges**: `CustomCheckedException.toLeft` / `toTaskLeft`, `Option.toGuardEither` / `toCustomGuardEither`, `Either.guardIf`, `TaskEither.guardIf`, and `Future.toGuardTaskEither`.
 * **Checked vs Unchecked Boundary (`FpErrorGuard`)**: Captures `CheckedException` and standard `Exception` into `Left`, while allowing programmer bugs (`Error` / `UncheckedError`) to propagate uncaught.
 
 ---
