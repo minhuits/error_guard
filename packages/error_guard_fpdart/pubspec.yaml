@@ -17,7 +17,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  error_guard: ^1.2.0
+  error_guard: ^1.2.1
   fpdart: ^1.2.0
 
 dev_dependencies:

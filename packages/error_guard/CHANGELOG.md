@@ -1,10 +1,16 @@
 # Changelog
 
-## [1.2.0] - 2026-12-24
+## [1.2.1] - 2026-12-24
 
 ### Added
 
 * **`ErrorMessage.resolve`**: Added a static helper to resolve `ErrorMessage?`, legacy `Messages?`, and fallback messages cleanly without duplicating resolution logic across companion packages.
+
+### Changed
+
+* **Internal Deduplication**: Simplified `ErrorMessage.normalizedLocale` to reuse `_canonicalLocale`.
+
+## [1.2.0] - 2026-12-24
 
 ### Changed
 
