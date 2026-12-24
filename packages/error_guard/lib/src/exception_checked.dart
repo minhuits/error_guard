@@ -1,4 +1,4 @@
-part of 'base_exception.dart';
+part of 'exception_base.dart';
 
 /// A predictable failure occurring due to external factors or business rules.
 ///

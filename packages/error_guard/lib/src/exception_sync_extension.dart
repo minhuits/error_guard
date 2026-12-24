@@ -1,4 +1,4 @@
-part of 'base_exception.dart';
+part of 'exception_base.dart';
 
 /// Declarative conversion and conditional throwing extensions for any value
 /// (both non-null and nullable).

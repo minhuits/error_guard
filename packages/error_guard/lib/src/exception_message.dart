@@ -1,4 +1,4 @@
-part of 'base_exception.dart';
+part of 'exception_base.dart';
 
 ErrorMessage _resolveErrorMessage(
   ErrorMessage? errorMessage,
