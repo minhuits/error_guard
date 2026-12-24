@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.3] - 2026-12-24
+
+### Changed
+
+* **Internal Layout**: Extracted `DartExceptionMessage`, `DartErrorMessage`, and their private concrete subclasses (`_FormatException`, `_ArgumentError`, `_OutOfError`) into `lib/src/guard_dart_message.dart`.
+
 ## [1.2.2] - 2026-12-24
 
 ### Changed

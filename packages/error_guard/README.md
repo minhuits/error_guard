@@ -168,7 +168,7 @@ Requires Dart SDK `^3.6.0` (Dot shorthands work on Dart `3.10+`).
 
 ```yaml
 dependencies:
-  error_guard: ^1.2.2
+  error_guard: ^1.2.3
 ```
 
 ```dart
