@@ -1,8 +1,8 @@
-part 'exception_checked.dart';
-part 'exception_future_extension.dart';
-part 'exception_message.dart';
-part 'exception_sync_extension.dart';
-part 'exception_unchecked.dart';
+part 'extension_future.dart';
+part 'extension_sync.dart';
+part 'guard_checked.dart';
+part 'guard_message.dart';
+part 'guard_unchecked.dart';
 
 /// The top-level abstract base class for all exceptions and errors in
 /// `error_guard`.
