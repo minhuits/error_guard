@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.0] - 2026-12-24
+
+### Breaking Changes
+
+* **Riverpod 3.x Support (`riverpod: ^3.0.0`)**: Migrated `ErrorGuardProviderObserver` and handler typedefs (`RiverpodCheckedExceptionHandler`, `RiverpodUncheckedErrorHandler`, `RiverpodUnknownErrorHandler`) from `(provider, error, stackTrace, container)` to Riverpod 3's `(ProviderObserverContext context, error, stackTrace)` signature.
+
 ## [1.0.1] - 2026-12-24
 
 ### Changed

@@ -25,7 +25,7 @@ Install only the companion packages that match the project's stack:
 | HTTP (`dio`) | `error_guard_dio: ^1.0.2` | [Dio Guide](./references/dio.md) |
 | Functional (`fpdart`) | `error_guard_fpdart: ^1.0.1` | [fpdart Guide](./references/fpdart.md) |
 | State (`bloc` / `flutter_bloc`) | `error_guard_bloc: ^1.0.1` | [Bloc Guide](./references/bloc.md) |
-| State (`riverpod` / `flutter_riverpod`) | `error_guard_riverpod: ^1.0.1` | [Riverpod Guide](./references/riverpod.md) |
+| State (`riverpod` / `flutter_riverpod`) | `error_guard_riverpod: ^2.0.0` | [Riverpod Guide](./references/riverpod.md) |
 
 Read only the reference files that correspond to packages actually present in
 the target project's `pubspec.yaml`.

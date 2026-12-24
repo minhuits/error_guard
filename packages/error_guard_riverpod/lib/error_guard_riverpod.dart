@@ -1,29 +1,27 @@
 import 'package:error_guard/error_guard.dart';
+import 'package:riverpod/misc.dart';
 import 'package:riverpod/riverpod.dart';
 
 /// Callback invoked when a Riverpod provider fails with a [CheckedException].
 typedef RiverpodCheckedExceptionHandler = void Function(
-  ProviderBase<Object?> provider,
+  ProviderObserverContext context,
   CheckedException<Object?> exception,
   StackTrace stackTrace,
-  ProviderContainer container,
 );
 
 /// Callback invoked when a Riverpod provider fails with an [UncheckedError].
 typedef RiverpodUncheckedErrorHandler = void Function(
-  ProviderBase<Object?> provider,
+  ProviderObserverContext context,
   UncheckedError<Object?> error,
   StackTrace stackTrace,
-  ProviderContainer container,
 );
 
 /// Callback invoked when a Riverpod provider fails with an error that is
 /// neither a [CheckedException] nor an [UncheckedError].
 typedef RiverpodUnknownErrorHandler = void Function(
-  ProviderBase<Object?> provider,
+  ProviderObserverContext context,
   Object error,
   StackTrace stackTrace,
-  ProviderContainer container,
 );
 
 /// A [ProviderObserver] that routes provider failures reported via
@@ -45,23 +43,24 @@ final class ErrorGuardProviderObserver extends ProviderObserver {
 
   @override
   void providerDidFail(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object error,
     StackTrace stackTrace,
-    ProviderContainer container,
   ) {
-    switch (error) {
+    final Object target = error is ProviderException ? error.exception : error;
+    final StackTrace trace =
+        error is ProviderException ? error.stackTrace : stackTrace;
+    switch (target) {
       case CheckedException<Object?>():
-        _onCheckedException?.call(provider, error, stackTrace, container);
+        _onCheckedException?.call(context, target, trace);
       case UncheckedError<Object?>():
         _onUncheckedError?.call(
-          provider,
-          error,
-          error.stackTrace ?? stackTrace,
-          container,
+          context,
+          target,
+          target.stackTrace ?? trace,
         );
       default:
-        _onUnknownError?.call(provider, error, stackTrace, container);
+        _onUnknownError?.call(context, target, trace);
     }
   }
 }
@@ -69,18 +68,28 @@ final class ErrorGuardProviderObserver extends ProviderObserver {
 /// Structured `error_guard` inspection and branching helpers for [AsyncValue].
 extension ErrorGuardAsyncValueX<T> on AsyncValue<T> {
   /// The [CheckedException] carried by this [AsyncValue] if it is an
-  /// [AsyncError] containing a [CheckedException]; otherwise `null`.
-  CheckedException<Object?>? get checkedExceptionOrNull => switch (this) {
-        AsyncError<T>(error: final CheckedException<Object?> ex) => ex,
-        _ => null,
-      };
+  /// [AsyncError] containing a [CheckedException] (including wrapped in a
+  /// Riverpod 3 [ProviderException]); otherwise `null`.
+  CheckedException<Object?>? get checkedExceptionOrNull {
+    final AsyncValue<T> current = this;
+    if (current is! AsyncError<T>) return null;
+    final Object target = current.error is ProviderException
+        ? (current.error as ProviderException).exception
+        : current.error;
+    return target is CheckedException<Object?> ? target : null;
+  }
 
   /// The [UncheckedError] carried by this [AsyncValue] if it is an
-  /// [AsyncError] containing an [UncheckedError]; otherwise `null`.
-  UncheckedError<Object?>? get uncheckedErrorOrNull => switch (this) {
-        AsyncError<T>(error: final UncheckedError<Object?> err) => err,
-        _ => null,
-      };
+  /// [AsyncError] containing an [UncheckedError] (including wrapped in a
+  /// Riverpod 3 [ProviderException]); otherwise `null`.
+  UncheckedError<Object?>? get uncheckedErrorOrNull {
+    final AsyncValue<T> current = this;
+    if (current is! AsyncError<T>) return null;
+    final Object target = current.error is ProviderException
+        ? (current.error as ProviderException).exception
+        : current.error;
+    return target is UncheckedError<Object?> ? target : null;
+  }
 
   /// Whether this [AsyncValue] holds a [CheckedException].
   bool get hasCheckedException => checkedExceptionOrNull != null;
@@ -104,13 +113,19 @@ extension ErrorGuardAsyncValueX<T> on AsyncValue<T> {
       when(
         data: data,
         loading: loading,
-        error: (Object error, StackTrace stackTrace) => switch (error) {
-          CheckedException<Object?>() => checkedException(error, stackTrace),
-          UncheckedError<Object?>() => uncheckedError(
-              error,
-              error.stackTrace ?? stackTrace,
-            ),
-          _ => unknownError(error, stackTrace),
+        error: (Object error, StackTrace stackTrace) {
+          final Object target =
+              error is ProviderException ? error.exception : error;
+          final StackTrace trace =
+              error is ProviderException ? error.stackTrace : stackTrace;
+          return switch (target) {
+            CheckedException<Object?>() => checkedException(target, trace),
+            UncheckedError<Object?>() => uncheckedError(
+                target,
+                target.stackTrace ?? trace,
+              ),
+            _ => unknownError(target, trace),
+          };
         },
       );
 }

@@ -1,6 +1,6 @@
 name: error_guard_riverpod
 description: Riverpod companion package for error_guard, providing ErrorGuardProviderObserver and AsyncValue extensions to cleanly separate CheckedException and UncheckedError.
-version: 1.0.1
+version: 2.0.0
 homepage: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_riverpod
 repository: https://github.com/minhuits/error_guard/tree/master/packages/error_guard_riverpod
 issue_tracker: https://github.com/minhuits/error_guard/issues
@@ -17,8 +17,8 @@ environment:
 resolution: workspace
 
 dependencies:
-  error_guard: ^1.1.0
-  riverpod: ^2.6.1
+  error_guard: ^1.2.1
+  riverpod: ^3.0.0
 
 dev_dependencies:
   lints: ^5.0.0

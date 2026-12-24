@@ -1,6 +1,6 @@
 # `error_guard_riverpod` Reference
 
-Use `error_guard_riverpod` (`^1.0.1`) with `riverpod: ^2.6.1` (compatible with
+Use `error_guard_riverpod` (`^2.0.0`) with `riverpod: ^3.0.0` (compatible with
 both pure Dart `riverpod` and `flutter_riverpod`).
 
 ## 1. Global Provider Error Routing (`ErrorGuardProviderObserver`)
@@ -15,14 +15,14 @@ import 'package:riverpod/riverpod.dart';
 final container = ProviderContainer(
   observers: [
     ErrorGuardProviderObserver(
-      onCheckedException: (provider, ex, stackTrace, container) {
+      onCheckedException: (context, ex, stackTrace) {
         logger.warning(ex.toString(), ex.toMap());
       },
-      onUncheckedError: (provider, err, stackTrace, container) {
+      onUncheckedError: (context, err, stackTrace) {
         // stackTrace automatically prefers err.stackTrace
         crashlytics.recordError(err, stackTrace);
       },
-      onUnknownError: (provider, err, stackTrace, container) {
+      onUnknownError: (context, err, stackTrace) {
         crashlytics.recordError(err, stackTrace);
       },
     ),

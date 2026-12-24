@@ -4,8 +4,7 @@ Package-specific instructions for `packages/error_guard_riverpod`. See root [`..
 
 ## Scope & Invariants
 
-- **Dependencies**: Pure Dart `riverpod: ^2.6.1` and `error_guard: ^1.1.0` (`sdk: ^3.6.0`). Do **not** depend on `flutter_riverpod` or `flutter` so both pure Dart and Flutter apps can use this package.
-  - Note: Keep `riverpod: ^2.6.1` aligned with Dart `3.6.0` CI (`riverpod 3.x` changes `ProviderObserver` signatures).
+- **Dependencies**: Pure Dart `riverpod: ^3.0.0` and `error_guard: ^1.2.1` (`sdk: ^3.6.0`). Do **not** depend on `flutter_riverpod` or `flutter` so both pure Dart and Flutter apps can use this package.
 - **Observer Routing Rules**:
   - `ErrorGuardProviderObserver.providerDidFail` MUST route `CheckedException` → `onCheckedException`, `UncheckedError` → `onUncheckedError` (preferring `error.stackTrace ?? stackTrace`), and all other errors → `onUnknownError`.
 - **`AsyncValue` Extensions**:

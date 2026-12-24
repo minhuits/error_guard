@@ -1,5 +1,6 @@
 import 'package:error_guard/error_guard.dart';
 import 'package:error_guard_riverpod/error_guard_riverpod.dart';
+import 'package:riverpod/misc.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:test/test.dart';
 
@@ -19,9 +20,9 @@ void main() {
       final container = ProviderContainer(
         observers: [
           ErrorGuardProviderObserver(
-            onCheckedException: (_, ex, __, ___) => checked.add(ex),
-            onUncheckedError: (_, err, __, ___) => unchecked.add(err),
-            onUnknownError: (_, err, __, ___) => unknown.add(err),
+            onCheckedException: (_, ex, __) => checked.add(ex),
+            onUncheckedError: (_, err, __) => unchecked.add(err),
+            onUnknownError: (_, err, __) => unknown.add(err),
           ),
         ],
       );
@@ -41,12 +42,36 @@ void main() {
         (_) => throw const FormatException('raw'),
       );
 
-      expect(() => container.read(checkedProvider),
-          throwsA(isA<_AuthDomainException>()));
-      expect(() => container.read(uncheckedProvider),
-          throwsA(isA<UncheckedError<int>>()));
-      expect(() => container.read(unknownProvider),
-          throwsA(isA<FormatException>()));
+      expect(
+        () => container.read(checkedProvider),
+        throwsA(
+          isA<ProviderException>().having(
+            (e) => e.exception,
+            'exception',
+            isA<_AuthDomainException>(),
+          ),
+        ),
+      );
+      expect(
+        () => container.read(uncheckedProvider),
+        throwsA(
+          isA<ProviderException>().having(
+            (e) => e.exception,
+            'exception',
+            isA<UncheckedError<int>>(),
+          ),
+        ),
+      );
+      expect(
+        () => container.read(unknownProvider),
+        throwsA(
+          isA<ProviderException>().having(
+            (e) => e.exception,
+            'exception',
+            isA<FormatException>(),
+          ),
+        ),
+      );
 
       expect(checked, hasLength(1));
       expect(checked.single, isA<_AuthDomainException>());

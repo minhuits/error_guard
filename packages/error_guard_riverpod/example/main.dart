@@ -17,11 +17,15 @@ Future<void> main() async {
   final container = ProviderContainer(
     observers: [
       ErrorGuardProviderObserver(
-        onCheckedException: (provider, ex, _, __) {
-          print('[Checked in ${provider.name ?? provider.runtimeType}]\n$ex\n');
+        onCheckedException: (context, ex, _) {
+          print(
+            '[Checked in ${context.provider.name ?? context.provider.runtimeType}]\n$ex\n',
+          );
         },
-        onUncheckedError: (provider, err, _, __) {
-          print('[FATAL in ${provider.name ?? provider.runtimeType}]\n$err\n');
+        onUncheckedError: (context, err, _) {
+          print(
+            '[FATAL in ${context.provider.name ?? context.provider.runtimeType}]\n$err\n',
+          );
         },
       ),
     ],

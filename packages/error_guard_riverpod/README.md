@@ -29,13 +29,13 @@ import 'package:riverpod/riverpod.dart';
 final container = ProviderContainer(
   observers: [
     ErrorGuardProviderObserver(
-      onCheckedException: (provider, ex, stackTrace, container) {
+      onCheckedException: (context, ex, stackTrace) {
         // Predictable business failure -> warning log
-        print('Checked [${provider.runtimeType}]: ${ex.toMap()}');
+        print('Checked [${context.provider.runtimeType}]: ${ex.toMap()}');
       },
-      onUncheckedError: (provider, err, stackTrace, container) {
+      onUncheckedError: (context, err, stackTrace) {
         // Programmer / system defect -> Sentry / Crashlytics
-        print('FATAL [${provider.runtimeType}]: $err');
+        print('FATAL [${context.provider.runtimeType}]: $err');
       },
     ),
   ],
@@ -62,9 +62,9 @@ Requires Dart SDK `^3.6.0`.
 
 ```yaml
 dependencies:
-  error_guard: ^1.1.0
-  error_guard_riverpod: ^1.0.0
-  riverpod: ^2.6.1
+  error_guard: ^1.2.1
+  error_guard_riverpod: ^2.0.0
+  riverpod: ^3.0.0
 ```
 
 ```dart
